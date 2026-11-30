@@ -230,7 +230,34 @@
   .spray-cone { animation: sprayPulse 2.4s ease-in-out infinite; }
   .spray-drop { animation: dropFallSmooth 1.4s linear infinite; }
 
-  /* CALCULATOR & GAUGE */
+
+  /* SCÈNE HVE : paysage agricole vivant */
+  .hve-farm-scene { width:100%; height:auto; display:block; background:#9BCBE0; }
+  .hve-cloud { animation:hveCloudDrift 34s ease-in-out infinite alternate; }
+  .hve-cloud-two { animation-duration:46s; animation-delay:-13s; }
+  .hve-sun-rays { transform-origin:835px 68px; animation:hveSunGlow 12s ease-in-out infinite; }
+  .hve-trees { transform-box:fill-box; transform-origin:50% 100%; animation:hveTreeSway 5s ease-in-out infinite alternate; }
+  .hve-tractor { animation:hveTractorIdle 3.8s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 100%; }
+  .hve-weather { animation:hveWeatherSway 4s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:50% 10%; }
+  .hve-crops { animation:hveCropSway 2.8s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:50% 100%; }
+  .hve-water-glints { animation:hveWaterShimmer 3.5s ease-in-out infinite alternate; }
+  .hve-hotspot { cursor:pointer; outline:none; }
+  .hve-target { fill:none; stroke:#fff; stroke-width:2; opacity:.65; transform-box:fill-box; transform-origin:center; animation:hveHotspotPulse 2.2s ease-out infinite; }
+  .hve-hotspot:nth-of-type(2) .hve-target { animation-delay:.35s; }
+  .hve-hotspot:hover .hve-target,.hve-hotspot:focus .hve-target { stroke:#FFD166; stroke-width:4; opacity:1; }
+  .hve-label { fill:#fff; font-size:12px; font-weight:900; text-anchor:middle; paint-order:stroke; stroke:#254B36; stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
+  @keyframes hveCloudDrift { from{transform:translateX(-8px)} to{transform:translateX(20px)} }
+  @keyframes hveSunGlow { 0%,100%{opacity:.55} 50%{opacity:1} }
+  @keyframes hveTreeSway { from{transform:rotate(-1.5deg)} to{transform:rotate(1.5deg)} }
+  @keyframes hveTractorIdle { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-1.5px)} }
+  @keyframes hveWeatherSway { from{transform:rotate(-2deg)} to{transform:rotate(2deg)} }
+  @keyframes hveCropSway { from{transform:skewX(-1deg)} to{transform:skewX(1deg)} }
+  @keyframes hveWaterShimmer { from{opacity:.35;transform:translateX(-8px)} to{opacity:.9;transform:translateX(12px)} }
+  @keyframes hveHotspotPulse { 0%{transform:scale(.75);opacity:.85} 85%,100%{transform:scale(1.55);opacity:0} }
+  @media (prefers-reduced-motion:reduce) {
+    .hve-farm-scene *, .hve-farm-scene *::before { animation:none !important; transition:none !important; }
+  }
+\n  /* CALCULATOR & GAUGE */
   .gauge-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
   .ift-badge-status {
     padding: 8px 20px; border-radius: 99px; font-weight: 800; font-size: 1rem; margin-top: 12px;
@@ -904,45 +931,101 @@
       </div>
 
       <div class="scene-wrapper" style="margin-top:18px; background:#E9EDC9;">
-        <svg viewBox="0 0 960 400" style="width:100%; height:auto; display:block;">
-          <rect width="960" height="210" fill="#A8DADC"/>
-          <rect y="210" width="960" height="190" fill="#CCD5AE"/>
-          <polygon points="40,140 240,70 440,140" fill="#6B705C"/>
-          <rect x="60" y="140" width="360" height="140" fill="#E6CCB2" stroke="#7F5539" stroke-width="3"/>
-          <g class="hotspot" onclick="openAuditEnigma(0)">
-            <rect x="85" y="175" width="75" height="95" rx="6" fill="#D62828"/>
-            <text x="122" y="215" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">LOCAL</text>
-            <text x="122" y="230" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">PHYTO</text>
-            <circle cx="122" cy="158" r="14" fill="#FFB703"/><text x="122" y="163" fill="#000" font-size="13" font-weight="900" text-anchor="middle">1</text>
+        <svg viewBox="0 0 960 440" class="hve-farm-scene" role="img" aria-label="Vue animée de l'exploitation agricole des Trois Chênes : bâtiment, tracteur, station météo, parcelle, haies et ruisseau">
+          <defs>
+            <linearGradient id="hveSky" x2="0" y2="1"><stop stop-color="#75BDE8"/><stop offset="1" stop-color="#D9F0F5"/></linearGradient>
+            <linearGradient id="hveGround" x2="0" y2="1"><stop stop-color="#A9C97B"/><stop offset="1" stop-color="#6D9B55"/></linearGradient>
+            <linearGradient id="hveBarn" x2="0" y2="1"><stop stop-color="#F4E7CB"/><stop offset="1" stop-color="#D7BD91"/></linearGradient>
+            <linearGradient id="hveRoof" x2="0" y2="1"><stop stop-color="#9B5540"/><stop offset="1" stop-color="#633B32"/></linearGradient>
+            <linearGradient id="hveWater" x2="0" y2="1"><stop stop-color="#8ED7E8"/><stop offset="1" stop-color="#3196B7"/></linearGradient>
+            <filter id="hveShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+            <filter id="hveGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect width="960" height="440" fill="url(#hveSky)"/>
+          <circle cx="835" cy="68" r="31" fill="#FFE08A" opacity=".95"/>
+          <g class="hve-sun-rays" stroke="#FFE08A" stroke-width="4" stroke-linecap="round" opacity=".7">
+            <path d="M835 19v-10 M835 117v-10 M786 68h-10 M894 68h-10 M800 33l-8-8 M878 111l-8-8 M870 33l8-8 M792 111l8-8"/>
           </g>
-          <g class="hotspot" onclick="openAuditEnigma(1)">
-            <rect x="210" y="220" width="120" height="50" rx="10" fill="#219EBC"/>
-            <circle cx="235" cy="275" r="18" fill="#1D1E2C"/><circle cx="305" cy="275" r="18" fill="#1D1E2C"/>
-            <line x1="185" y1="235" x2="355" y2="235" stroke="#D62828" stroke-width="5"/>
-            <circle cx="270" cy="198" r="14" fill="#FFB703"/><text x="270" y="203" fill="#000" font-size="13" font-weight="900" text-anchor="middle">2</text>
+          <g class="hve-cloud"><ellipse cx="180" cy="75" rx="44" ry="15" fill="#fff" opacity=".82"/><circle cx="158" cy="66" r="19" fill="#fff" opacity=".9"/><circle cx="184" cy="58" r="25" fill="#fff" opacity=".9"/><circle cx="207" cy="69" r="17" fill="#fff" opacity=".9"/></g>
+          <g class="hve-cloud hve-cloud-two"><ellipse cx="560" cy="100" rx="36" ry="12" fill="#fff" opacity=".7"/><circle cx="544" cy="93" r="15" fill="#fff" opacity=".8"/><circle cx="565" cy="86" r="20" fill="#fff" opacity=".8"/><circle cx="585" cy="96" r="14" fill="#fff" opacity=".8"/></g>
+          <path d="M0 190 Q150 125 300 180 T610 170 T960 155 V440 H0Z" fill="#9FC78C"/>
+          <path d="M0 235 Q170 170 340 220 T680 205 T960 220 V440 H0Z" fill="#79A96B"/>
+          <path d="M0 275 Q180 230 350 260 T700 250 T960 270 V440 H0Z" fill="url(#hveGround)"/>
+          <ellipse cx="250" cy="305" rx="210" ry="22" fill="#294C36" opacity=".22" filter="url(#hveShadow)"/>
+          <!-- Cour de ferme et bâtiment -->
+          <path d="M25 270 L430 250 L500 350 L15 370Z" fill="#C9B58D" opacity=".95"/>
+          <path d="M45 265 L245 190 L445 265 L445 300 L45 300Z" fill="url(#hveRoof)" stroke="#623A30" stroke-width="3"/>
+          <path d="M62 266 L245 198 L428 266" fill="none" stroke="#D18A67" stroke-width="5"/>
+          <rect x="65" y="265" width="360" height="112" rx="3" fill="url(#hveBarn)" stroke="#896B4A" stroke-width="3"/>
+          <path d="M78 281h332 M78 291h332" stroke="#C9AD7F" stroke-width="2" opacity=".55"/>
+          <rect x="92" y="300" width="92" height="77" rx="3" fill="#8D4737" stroke="#5C352D" stroke-width="4"/>
+          <path d="M138 302v73 M94 316h88" stroke="#D7A07C" stroke-width="3"/>
+          <rect x="220" y="292" width="55" height="48" fill="#A9D7E4" stroke="#896B4A" stroke-width="5"/>
+          <path d="M247 293v46 M221 316h53" stroke="#fff" stroke-width="3"/>
+          <rect x="315" y="305" width="72" height="72" fill="#70483A" stroke="#5C352D" stroke-width="4"/>
+          <path d="M321 311l60 60 M381 311l-60 60" stroke="#B77B5E" stroke-width="4"/>
+          <rect x="390" y="214" width="28" height="50" fill="#A8A39A"/><path d="M386 214h36l-5-9h-26Z" fill="#756E68"/>
+          <!-- Silos et haie -->
+          <ellipse cx="475" cy="244" rx="27" ry="8" fill="#516B70" opacity=".35"/>
+          <rect x="450" y="155" width="48" height="90" rx="7" fill="#D9E1DE" stroke="#748B87" stroke-width="3"/>
+          <path d="M450 174h48 M450 190h48" stroke="#A8B9B2" stroke-width="3"/>
+          <path d="M450 155q24-28 48 0" fill="#AABBB4" stroke="#748B87" stroke-width="3"/>
+          <g class="hve-trees" fill="#376D45"><circle cx="35" cy="260" r="32"/><circle cx="65" cy="247" r="27"/><circle cx="105" cy="253" r="30"/><circle cx="535" cy="236" r="31"/><circle cx="570" cy="246" r="28/><circle cx="610" cy="235" r="33"/></g>
+          <g fill="#6F9F57"><circle cx="35" cy="248" r="20"/><circle cx="65" cy="236" r="19"/><circle cx="105" cy="242" r="21"/><circle cx="535" cy="224" r="21"/><circle cx="570" cy="234" r="19"/><circle cx="610" cy="222" r="22"/></g>
+          <!-- Tracteur -->
+          <ellipse cx="302" cy="365" rx="92" ry="12" fill="#304B31" opacity=".25"/>
+          <g class="hve-tractor">
+            <circle cx="260" cy="350" r="24" fill="#28333A"/><circle cx="260" cy="350" r="12" fill="#AEB8B5"/><circle cx="350" cy="354" r="17" fill="#28333A"/><circle cx="350" cy="354" r="8" fill="#AEB8B5"/>
+            <path d="M260 320h78l18 25h-105Z" fill="#3E874A" stroke="#285D36" stroke-width="3"/>
+            <path d="M285 286h48l12 35h-64Z" fill="#4B9D59" stroke="#285D36" stroke-width="3"/>
+            <path d="M294 292h29v25h-29Z" fill="#BDE3E8" stroke="#285D36" stroke-width="2"/>
+            <rect x="344" y="325" width="28" height="8" rx="3" fill="#E0B33C"/>
+            <path d="M245 321h-15v28h18" fill="#3E874A" stroke="#285D36" stroke-width="3"/>
           </g>
-          <g class="hotspot" onclick="openAuditEnigma(2)">
-            <rect x="460" y="160" width="140" height="110" rx="10" fill="#F4E1B9" stroke="#7F5539" stroke-width="2"/>
-            <text x="530" y="210" fill="#1B4332" font-size="13" font-weight="bold" text-anchor="middle">📋 REGISTRE</text>
-            <text x="530" y="228" fill="#1B4332" font-size="12" font-weight="bold" text-anchor="middle">PHYTO & PPNU</text>
-            <circle cx="530" cy="140" r="14" fill="#FFB703"/><text x="530" y="145" fill="#000" font-size="13" font-weight="900" text-anchor="middle">3</text>
+          <!-- Station météo / OAD -->
+          <g class="hve-weather">
+            <path d="M670 168v152" stroke="#52636A" stroke-width="6"/>
+            <path d="M652 183h36 M670 168l-17-12 M670 168l17-12" stroke="#52636A" stroke-width="4" stroke-linecap="round"/>
+            <path d="M670 168l-8-22h16Z" fill="#E9F3F4" stroke="#52636A" stroke-width="2"/>
+            <rect x="653" y="205" width="34" height="27" rx="5" fill="#F5F2DD" stroke="#52636A" stroke-width="2"/>
+            <circle cx="670" cy="218" r="5" fill="#E09B35"/>
           </g>
-          <g class="hotspot" onclick="openAuditEnigma(3)">
-            <line x1="665" y1="120" x2="665" y2="265" stroke="#1D1E2C" stroke-width="5"/>
-            <rect x="645" y="135" width="40" height="25" rx="4" fill="#fff" stroke="#219EBC" stroke-width="2"/>
-            <text x="665" y="285" fill="#102A20" font-size="12" font-weight="bold" text-anchor="middle">Station OAD</text>
-            <circle cx="665" cy="100" r="14" fill="#FFB703"/><text x="665" y="105" fill="#000" font-size="13" font-weight="900" text-anchor="middle">4</text>
+          <!-- Parcelle cultivée -->
+          <path d="M710 250 L950 222 L960 390 L695 410Z" fill="#8BAE53" stroke="#52783F" stroke-width="3"/>
+          <g class="hve-crop-lines" stroke="#D7C77B" stroke-width="4" opacity=".9" fill="none">
+            <path d="M730 270l-10 125 M765 265l-6 133 M800 260l-2 137 M835 255l5 139 M870 250l12 139 M905 245l20 140 M940 240l25 135"/>
           </g>
-          <g class="hotspot" onclick="openAuditEnigma(4)">
-            <rect x="735" y="175" width="200" height="95" rx="14" fill="#52B788"/>
-            <text x="835" y="220" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🌾 PARCELLE N°4</text>
-            <text x="835" y="238" fill="#fff" font-size="11" text-anchor="middle">Rotation & Désherbage</text>
-            <circle cx="835" cy="154" r="14" fill="#FFB703"/><text x="835" y="159" fill="#000" font-size="13" font-weight="900" text-anchor="middle">5</text>
+          <g class="hve-crops" stroke="#E8D58A" stroke-width="3" stroke-linecap="round">
+            <path d="M748 292l-7-10m7 10 8-11m-8 11v17 M785 318l-7-10m7 10 8-11m-8 11v17 M824 288l-7-10m7 10 8-11m-8 11v17 M866 330l-7-10m7 10 8-11m-8 11v17 M910 290l-7-10m7 10 8-11m-8 11v17"/>
           </g>
-          <g class="hotspot" onclick="openAuditEnigma(5)">
-            <rect x="460" y="305" width="475" height="65" rx="16" fill="#1B4332"/>
-            <text x="695" y="343" fill="#95D5B2" font-size="14" font-weight="bold" text-anchor="middle">🌳 6. Haie bocagère, ZNT & Infrastructures Agroécologiques (IAE)</text>
-            <circle cx="485" cy="337" r="14" fill="#FFB703"/><text x="485" y="342" fill="#000" font-size="13" font-weight="900" text-anchor="middle">6</text>
+          <!-- Ruisseau et bande enherbée -->
+          <path d="M0 397 Q160 365 300 404 T600 400 T960 414 V440 H0Z" fill="url(#hveWater)" opacity=".95"/>
+          <path d="M0 397 Q160 365 300 404 T600 400 T960 414" fill="none" stroke="#D7F5F6" stroke-width="4" opacity=".8"/>
+          <g class="hve-water-glints" stroke="#E8FFFF" stroke-width="3" stroke-linecap="round"><path d="M70 411h38 M190 397h28 M465 413h45 M760 407h35"/></g>
+          <!-- Hotspots interactifs -->
+          <g class="hotspot hve-hotspot" role="button" tabindex="0" aria-label="Audit 1 : local phytosanitaire" onclick="openAuditEnigma(0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAuditEnigma(0)}">
+            <circle class="hve-target" cx="137" cy="325" r="32"/><circle cx="137" cy="325" r="17" fill="#D62828" stroke="#fff" stroke-width="3"/><text x="137" y="331" fill="#fff" font-size="17" font-weight="900" text-anchor="middle">1</text>
+            <text x="137" y="365" class="hve-label">LOCAL PHYTO</text>
+          </g>
+          <g class="hotspot hve-hotspot" role="button" tabindex="0" aria-label="Audit 2 : matériel agricole" onclick="openAuditEnigma(1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAuditEnigma(1)}">
+            <circle class="hve-target" cx="307" cy="305" r="32"/><circle cx="307" cy="305" r="17" fill="#219EBC" stroke="#fff" stroke-width="3"/><text x="307" y="311" fill="#fff" font-size="17" font-weight="900" text-anchor="middle">2</text>
+            <text x="307" y="276" class="hve-label">MATÉRIEL</text>
+          </g>
+          <g class="hotspot hve-hotspot" role="button" tabindex="0" aria-label="Audit 3 : registre phytosanitaire" onclick="openAuditEnigma(2)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAuditEnigma(2)}">
+            <circle class="hve-target" cx="474" cy="292" r="32"/><circle cx="474" cy="292" r="17" fill="#E09B35" stroke="#fff" stroke-width="3"/><text x="474" y="298" fill="#172A22" font-size="17" font-weight="900" text-anchor="middle">3</text>
+            <text x="474" y="330" class="hve-label">STOCKAGE</text>
+          </g>
+          <g class="hotspot hve-hotspot" role="button" tabindex="0" aria-label="Audit 4 : station OAD" onclick="openAuditEnigma(3)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAuditEnigma(3)}">
+            <circle class="hve-target" cx="670" cy="182" r="32"/><circle cx="670" cy="182" r="17" fill="#7B61A8" stroke="#fff" stroke-width="3"/><text x="670" y="188" fill="#fff" font-size="17" font-weight="900" text-anchor="middle">4</text>
+            <text x="670" y="222" class="hve-label">STATION OAD</text>
+          </g>
+          <g class="hotspot hve-hotspot" role="button" tabindex="0" aria-label="Audit 5 : parcelle numéro 4" onclick="openAuditEnigma(4)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAuditEnigma(4)}">
+            <circle class="hve-target" cx="842" cy="300" r="32"/><circle cx="842" cy="300" r="17" fill="#2D6A4F" stroke="#fff" stroke-width="3"/><text x="842" y="306" fill="#fff" font-size="17" font-weight="900" text-anchor="middle">5</text>
+            <text x="842" y="340" class="hve-label">PARCELLE N°4</text>
+          </g>
+          <g class="hotspot hve-hotspot" role="button" tabindex="0" aria-label="Audit 6 : haies et zone non traitée" onclick="openAuditEnigma(5)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAuditEnigma(5)}">
+            <circle class="hve-target" cx="530" cy="380" r="32"/><circle cx="530" cy="380" r="17" fill="#1B4332" stroke="#fff" stroke-width="3"/><text x="530" y="386" fill="#fff" font-size="17" font-weight="900" text-anchor="middle">6</text>
+            <text x="530" y="365" class="hve-label">HAIES & ZNT</text>
           </g>
         </svg>
       </div>
