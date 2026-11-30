@@ -232,6 +232,22 @@
 
 
 
+
+  /* Finitions visuelles supplémentaires pour la scène IFT */
+  .ift-birds { animation:iftBirdGlide 18s ease-in-out infinite alternate; opacity:.72; }
+  .ift-field-furrows { animation:iftFurrowLight 8s ease-in-out infinite alternate; }
+  .ift-wheel { transform-box:view-box; transform-origin:218px 196px; animation:iftWheelRock 5s ease-in-out infinite; }
+  .ift-wheel-rear { transform-origin:302px 196px; animation-delay:-1.3s; }
+  .ift-cloud { filter:drop-shadow(0 3px 2px rgba(49,83,94,.08)); }
+  .spray-cone { transform-box:fill-box; transform-origin:50% 0%; animation:iftMistPulse 3.2s ease-in-out infinite; }
+  .spray-cone:nth-of-type(2) { animation-delay:-.8s; }
+  .spray-cone:nth-of-type(3) { animation-delay:-1.6s; }
+  .spray-cone:nth-of-type(4) { animation-delay:-2.4s; }
+  @keyframes iftBirdGlide { from{transform:translateX(-12px) translateY(0)} to{transform:translateX(32px) translateY(-5px)} }
+  @keyframes iftFurrowLight { from{opacity:.18} to{opacity:.4} }
+  @keyframes iftWheelRock { 0%,100%{transform:rotate(-2deg)} 50%{transform:rotate(2deg)} }
+  @keyframes iftMistPulse { 0%,100%{opacity:.42} 50%{opacity:.72} }
+
   /* ANIMATION PÉDAGOGIQUE — POURQUOI MESURER LES TRAITEMENTS ? */
   .scene-wrapper svg { isolation:isolate; }
   .ift-cloud { animation:iftCloudTravel 38s ease-in-out infinite alternate; }
@@ -519,6 +535,7 @@
             <!-- Sky & Sun -->
             <rect width="960" height="240" fill="url(#skyG)"/>
             <g class="ift-cloud ift-cloud-a" fill="#fff" opacity=".82"><ellipse cx="145" cy="78" rx="45" ry="15"/><circle cx="124" cy="70" r="20"/><circle cx="151" cy="63" r="25"/><circle cx="178" cy="74" r="17"/></g><g class="ift-cloud ift-cloud-b" fill="#fff" opacity=".7"><ellipse cx="520" cy="105" rx="38" ry="12"/><circle cx="502" cy="98" r="16"/><circle cx="526" cy="91" r="21"/><circle cx="549" cy="101" r="14"/></g>
+            <g class="ift-birds" fill="none" stroke="#41616A" stroke-width="2.5" stroke-linecap="round"><path d="M350 70q9-10 18 0q9-10 18 0"/><path d="M405 92q7-8 14 0q7-8 14 0"/><path d="M460 58q6-7 12 0q6-7 12 0"/></g>
             <g class="ift-sun"><circle cx="860" cy="65" r="36" fill="#FFB703" opacity="0.9"/><circle cx="860" cy="65" r="48" fill="#FFB703" opacity=".12"/></g>
             <!-- Hills -->
             <path class="ift-hills" d="M0,240 Q240,175 480,225 T960,200 L960,260 L0,260 Z" fill="#74C69D"/>
@@ -526,6 +543,8 @@
             <!-- 1. Parcelle de blé -->
             <g class="hotspot" onclick="inspectScene('parcelle')">
               <rect x="0" y="245" width="665" height="165" fill="url(#soilG)"/>
+              <g class="ift-field-furrows" fill="none" stroke="#B8794A" stroke-width="2" opacity=".3"><path d="M0 278Q300 264 665 282"/><path d="M0 302Q300 288 665 306"/><path d="M0 326Q300 312 665 330"/><path d="M0 390Q300 376 665 394"/></g>
+              <g fill="#D9A66B" opacity=".38"><circle cx="32" cy="290" r="2"/><circle cx="91" cy="315" r="2"/><circle cx="164" cy="278" r="1.8"/><circle cx="252" cy="350" r="2"/><circle cx="402" cy="292" r="2"/><circle cx="510" cy="365" r="2"/><circle cx="610" cy="315" r="2"/></g>
               <rect x="0" y="240" width="665" height="20" fill="#52B788"/>
               <g class="ift-wheat" fill="#E9C46A" stroke="#C99A4E" stroke-width="1.2">
                 <rect x="55" y="202" width="4" height="42" fill="#74A57F"/><ellipse cx="57" cy="196" rx="5" ry="11"/>
@@ -575,8 +594,8 @@
               <rect x="276" y="118" width="42" height="56" rx="8" fill="#2D6A4F"/>
               <rect x="288" y="125" width="24" height="20" rx="4" fill="#ADE8F4"/>
               <!-- Wheels -->
-              <circle cx="218" cy="196" r="22" fill="#1D1E2C"/><circle cx="218" cy="196" r="9" fill="#FFB703"/>
-              <circle cx="302" cy="196" r="22" fill="#1D1E2C"/><circle cx="302" cy="196" r="9" fill="#FFB703"/>
+              <g class="ift-wheel"><circle cx="218" cy="196" r="22" fill="#1D1E2C"/><circle cx="218" cy="196" r="13" fill="#53636A"/><circle cx="218" cy="196" r="8" fill="#FFB703"/><path d="M218 185v22m-11-11h22m-19-8 16 16m0-16-16 16" stroke="#D7E0E2" stroke-width="2"/></g>
+              <g class="ift-wheel ift-wheel-rear"><circle cx="302" cy="196" r="22" fill="#1D1E2C"/><circle cx="302" cy="196" r="13" fill="#53636A"/><circle cx="302" cy="196" r="8" fill="#FFB703"/><path d="M302 185v22m-11-11h22m-19-8 16 16m0-16-16 16" stroke="#D7E0E2" stroke-width="2"/></g>
               <rect x="165" y="76" width="180" height="30" rx="15" fill="#D62828"/>
               <text x="255" y="96" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🚜 2. Pulvérisateur (Clique !)</text>
             </g>
