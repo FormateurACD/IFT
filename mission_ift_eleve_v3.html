@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MISSION IFT (Version Élève) — Observatoire des traitements phytosanitaires (Bac Pro CGEA)</title>
+<style>
+  :root {
+    --bg-main: #FAFAFA;
+    --bg-card: rgba(255, 255, 255, 0.9);
+    --bg-card-solid: #FFFFFF;
+    --bg-subtle: #F1F5F2;
+    --text-main: #102A20;
+    --text-muted: #4A6358;
+    --green-dark: #1B4332;
+    --green-mid: #2D6A4F;
+    --green-light: #52B788;
+    --blue-agri: #219EBC;
+    --beige-cereal: #F4E1B9;
+    --orange-warn: #F77F00;
+    --red-alert: #D62828;
+    --border-glass: rgba(27, 67, 50, 0.14);
+    --shadow-card: 0 12px 32px rgba(27, 67, 50, 0.08);
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body.dark-mode {
+    --bg-main: #0B1914;
+    --bg-card: rgba(18, 38, 30, 0.9);
+    --bg-card-solid: #132820;
+    --bg-subtle: #1A362B;
+    --text-main: #E8F5EE;
+    --text-muted: #9DC1B0;
+    --green-dark: #52B788;
+    --green-mid: #40916C;
+    --green-light: #74C69D;
+    --blue-agri: #48CAE4;
+    --beige-cereal: #3B3220;
+    --border-glass: rgba(116, 198, 157, 0.2);
+    --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.4s ease, color 0.4s ease;
+    line-height: 1.55;
+  }
+
+  /* SPLASH SCREEN */
+  #splash-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, #0D281D 0%, #1B4332 48%, #155E75 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #FAFAFA; text-align: center; padding: 24px;
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  #splash-screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.03); }
+  .splash-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.35; pointer-events: none; }
+  .splash-content { position: relative; z-index: 2; max-width: 780px; }
+  .splash-badge {
+    display: inline-block; padding: 6px 18px; border-radius: 99px;
+    background: rgba(82, 183, 136, 0.22); border: 1px solid #52B788;
+    color: #95D5B2; font-weight: 700; font-size: 0.85rem; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 18px;
+  }
+  .splash-title {
+    font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 900; letter-spacing: 3px;
+    margin-bottom: 14px; text-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .splash-title span { display: inline-block; opacity: 0; transform: translateY(25px) scale(0.8); animation: letterPop 0.55s forwards; }
+  @keyframes letterPop { to { opacity: 1; transform: translateY(0) scale(1); } }
+  .splash-subtitle { font-size: clamp(1.05rem, 2.2vw, 1.4rem); color: #F4E1B9; margin-bottom: 34px; font-weight: 500; }
+  .btn-start {
+    background: linear-gradient(135deg, #52B788, #219EBC);
+    color: #fff; border: none; padding: 18px 42px; font-size: 1.15rem; font-weight: 800;
+    border-radius: 99px; cursor: pointer; letter-spacing: 1px;
+    box-shadow: 0 0 0 0 rgba(82, 183, 136, 0.7);
+    animation: pulseGlow 2s infinite; transition: transform 0.25s ease;
+  }
+  .btn-start:hover { transform: translateY(-3px) scale(1.03); }
+  @keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 rgba(82, 183, 136, 0.7); }
+    70% { box-shadow: 0 0 0 22px rgba(82, 183, 136, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(82, 183, 136, 0); }
+  }
+
+  /* TOP HEADER */
+  header.app-header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg-card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-glass);
+    padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: linear-gradient(135deg, #1B4332, #219EBC);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 1.2rem;
+  }
+  .brand h1 { font-size: 1.18rem; font-weight: 800; color: var(--green-dark); }
+  .brand p { font-size: 0.78rem; color: var(--text-muted); }
+  .prof-pill {
+    background: linear-gradient(135deg, #F77F00, #D62828); color: #fff;
+    padding: 4px 12px; border-radius: 99px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.6px;
+  }
+
+  .header-stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .stat-chip {
+    background: var(--bg-subtle); border: 1px solid var(--border-glass);
+    padding: 6px 14px; border-radius: 99px; font-size: 0.85rem; font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .progress-mini { width: 90px; height: 8px; background: rgba(128,128,128,0.25); border-radius: 99px; overflow: hidden; }
+  .progress-mini-fill { height: 100%; background: linear-gradient(90deg, #52B788, #219EBC); width: 0%; transition: width 0.5s ease; }
+  .icon-btn {
+    background: var(--bg-subtle); border: 1px solid var(--border-glass); color: var(--text-main);
+    padding: 8px 14px; border-radius: 99px; cursor: pointer; font-weight: 700; font-size: 0.84rem;
+    transition: var(--transition); display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  }
+  .icon-btn:hover { transform: translateY(-2px); border-color: var(--green-light); }
+
+  /* NAVIGATION TABS */
+  nav.tabs-bar {
+    display: flex; gap: 8px; padding: 14px 24px; overflow-x: auto;
+    background: var(--bg-main); border-bottom: 1px solid var(--border-glass);
+  }
+  .tab-btn {
+    padding: 11px 18px; border-radius: 99px; border: 1px solid var(--border-glass);
+    background: var(--bg-card); color: var(--text-main); font-weight: 700; font-size: 0.88rem;
+    cursor: pointer; white-space: nowrap; transition: var(--transition);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tab-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #1B4332, #2D6A4F); color: #fff; border-color: transparent;
+    box-shadow: 0 8px 20px rgba(27, 67, 50, 0.28);
+  }
+  body.dark-mode .tab-btn.active { background: linear-gradient(135deg, #2D6A4F, #219EBC); color: #fff; }
+
+  /* MAIN CONTAINER & GLASS CARDS */
+  main.container { max-width: 1260px; margin: 0 auto; padding: 26px 20px 100px; }
+  .tab-panel { display: none; animation: fadeSlideUp 0.4s ease forwards; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--bg-card); backdrop-filter: blur(12px);
+    border: 1px solid var(--border-glass); border-radius: var(--radius-lg);
+    padding: 24px; box-shadow: var(--shadow-card); margin-bottom: 22px;
+    transition: var(--transition);
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(27, 67, 50, 0.11); }
+
+  .section-title { font-size: 1.55rem; font-weight: 800; color: var(--green-dark); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .section-sub { color: var(--text-muted); margin-bottom: 20px; font-size: 0.98rem; }
+
+  /* LOCK OVERLAY CARD & PROF CODE REVEAL */
+  .lock-box {
+    text-align: center; padding: 42px 24px; border: 2px dashed var(--green-light);
+    background: var(--bg-card); border-radius: var(--radius-lg); max-width: 560px; margin: 26px auto;
+  }
+  .lock-input {
+    padding: 12px 18px; border-radius: 12px; border: 2px solid var(--border-glass);
+    background: var(--bg-main); color: var(--text-main); font-size: 1rem; font-weight: 700;
+    text-transform: uppercase; text-align: center; width: 200px; margin: 14px 8px;
+  }
+  .prof-code-banner {
+    background: linear-gradient(135deg, rgba(247, 127, 0, 0.14), rgba(33, 158, 188, 0.14));
+    border: 2px solid var(--orange-warn); border-radius: 16px;
+    padding: 14px 18px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .code-chip {
+    background: var(--green-dark); color: #fff; padding: 4px 12px; border-radius: 8px;
+    font-family: monospace; font-size: 1rem; font-weight: 800; letter-spacing: 1px;
+  }
+  body.dark-mode .code-chip { background: var(--blue-agri); color: #0B1914; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #1B4332, #219EBC); color: #fff; border: none;
+    padding: 11px 22px; border-radius: 12px; font-weight: 700; font-size: 0.94rem;
+    cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  }
+  .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .btn-secondary {
+    background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-glass);
+    padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.9rem;
+    cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+  }
+  .btn-secondary:hover { border-color: var(--green-light); }
+
+  /* GRID HELPERS */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+
+  /* TIMELINE ECOPHYTO */
+  .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 16px; }
+  .tl-step {
+    background: var(--bg-subtle); border-left: 5px solid var(--green-light);
+    padding: 16px; border-radius: var(--radius-md); cursor: pointer; transition: var(--transition);
+  }
+  .tl-step:hover { transform: translateY(-4px); background: var(--bg-card-solid); }
+  .tl-year { font-weight: 900; color: var(--blue-agri); font-size: 1.15rem; }
+
+  /* SCENE & SMOOTH NON-BUGGY SVG ANIMATIONS */
+  .scene-wrapper {
+    position: relative; border-radius: var(--radius-lg); overflow: hidden;
+    border: 2px solid var(--border-glass); background: #CBE8F5;
+  }
+  .hotspot { cursor: pointer; transition: filter 0.25s ease; }
+  .hotspot:hover { filter: drop-shadow(0 0 8px rgba(247, 127, 0, 0.75)); }
+
+  @keyframes sprayPulse {
+    0%, 100% { opacity: 0.22; }
+    50% { opacity: 0.45; }
+  }
+  @keyframes dropFallSmooth {
+    0% { transform: translateY(0px); opacity: 0.95; }
+    85% { opacity: 0.85; }
+    100% { transform: translateY(52px); opacity: 0; }
+  }
+  .spray-cone { animation: sprayPulse 2.4s ease-in-out infinite; }
+  .spray-drop { animation: dropFallSmooth 1.4s linear infinite; }
+
+  /* CALCULATOR & GAUGE */
+  .gauge-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
+  .ift-badge-status {
+    padding: 8px 20px; border-radius: 99px; font-weight: 800; font-size: 1rem; margin-top: 12px;
+    transition: var(--transition);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--green-light); cursor: pointer; margin: 8px 0; }
+  input[type="number"], input[type="text"], textarea, select {
+    width: 100%; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--border-glass);
+    background: var(--bg-main); color: var(--text-main); font-size: 0.96rem; font-family: inherit;
+  }
+
+  /* SUB-TABS FOR DOSSIER DOCUMENTAIRE */
+  .doc-subtabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .doc-subtab-btn {
+    padding: 10px 18px; border-radius: 14px; border: 1.5px solid var(--border-glass);
+    background: var(--bg-subtle); color: var(--text-main); font-weight: 800; font-size: 0.9rem;
+    cursor: pointer; transition: var(--transition);
+  }
+  .doc-subtab-btn.active {
+    background: var(--beige-cereal); color: #2B2110; border-color: #C8A252;
+    box-shadow: 0 6px 16px rgba(200, 162, 82, 0.25);
+  }
+  body.dark-mode .doc-subtab-btn.active { background: #5C4B28; color: #F4E1B9; border-color: #D4B475; }
+  .doc-panel { display: none; }
+  .doc-panel.active { display: block; animation: fadeSlideUp 0.35s ease; }
+
+  .dossier-body {
+    border: 2px solid #D4B475; border-radius: 20px;
+    background: var(--bg-card); padding: 24px; margin-bottom: 20px;
+  }
+
+  /* QUIZ / QCM OPTIONS */
+  .qcm-opt {
+    display: block; width: 100%; text-align: left; padding: 12px 16px; margin: 8px 0;
+    border-radius: 12px; border: 1.5px solid var(--border-glass); background: var(--bg-subtle);
+    color: var(--text-main); cursor: pointer; font-weight: 600; transition: var(--transition);
+  }
+  .qcm-opt:hover { border-color: var(--blue-agri); transform: translateX(4px); }
+  .qcm-opt.selected { border-color: var(--blue-agri); background: rgba(33, 158, 188, 0.16); }
+  .qcm-opt.correct { border-color: #2D6A4F; background: rgba(82, 183, 136, 0.28); }
+  .qcm-opt.wrong { border-color: #D62828; background: rgba(214, 40, 40, 0.2); }
+
+  /* SHAKE */
+  @keyframes shakeCard {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  .shake { animation: shakeCard 0.35s ease; }
+
+  /* PHYTOBOT MASCOT */
+  #phytobot-widget {
+    position: fixed; bottom: 20px; right: 20px; z-index: 900;
+    display: flex; align-items: flex-end; gap: 12px; max-width: 360px;
+  }
+  .bot-bubble {
+    background: var(--bg-card-solid); border: 2px solid var(--green-light);
+    border-radius: 18px 18px 4px 18px; padding: 12px 16px; font-size: 0.88rem;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.18); transition: var(--transition);
+  }
+  .bot-avatar {
+    width: 64px; height: 64px; flex-shrink: 0; cursor: pointer;
+    filter: drop-shadow(0 6px 12px rgba(27,67,50,0.3));
+    animation: floatBot 3s ease-in-out infinite;
+  }
+  @keyframes floatBot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  /* FLOATING / DOCKED MINI CALCULATOR (TOP-RIGHT SO IT NEVER COVERS MIDDLE CARDS) */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 2000;
+    display: none; align-items: flex-start; justify-content: flex-end; padding: 80px 24px 24px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--bg-card-solid); color: var(--text-main); border-radius: var(--radius-lg);
+    max-width: 340px; width: 100%; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    border: 2px solid var(--blue-agri); max-height: 85vh; overflow-y: auto;
+  }
+
+  /* CONFETTI CANVAS */
+  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 3000; }
+
+  /* PRINT CERTIFICATE */
+  @media print {
+    body * { visibility: hidden; }
+    #certificate-printable, #certificate-printable * { visibility: visible; }
+    #certificate-printable {
+      position: fixed; inset: 0; background: #fff !important; color: #102A20 !important;
+      padding: 40px; border: 12px double #1B4332;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- SPLASH SCREEN -->
+<div id="splash-screen">
+  <svg class="splash-bg-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="fieldGrad1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#2D6A4F"/><stop offset="100%" stop-color="#52B788"/>
+      </linearGradient>
+      <linearGradient id="fieldGrad2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#D4A373"/><stop offset="100%" stop-color="#F4E1B9"/>
+      </linearGradient>
+    </defs>
+    <polygon points="0,350 450,240 620,700 0,700" fill="url(#fieldGrad1)"/>
+    <polygon points="450,240 920,290 1050,700 620,700" fill="url(#fieldGrad2)" opacity="0.75"/>
+    <polygon points="920,290 1200,220 1200,700 1050,700" fill="#1B4332"/>
+    <path d="M0,260 Q450,180 1200,210" stroke="#219EBC" stroke-width="18" fill="none" opacity="0.7"/>
+    <circle cx="220" cy="120" r="45" fill="#fff" opacity="0.18"/>
+    <circle cx="265" cy="125" r="35" fill="#fff" opacity="0.18"/>
+    <circle cx="880" cy="100" r="55" fill="#fff" opacity="0.15"/>
+  </svg>
+  <div class="splash-content">
+    <div class="splash-badge">Terminale Bac Pro CGEA • Référentiel MAP</div>
+    <h1 class="splash-title" id="animated-title">MISSION IFT</h1>
+    <p class="splash-subtitle">Comprendre, analyser et maîtriser l'Indice de Fréquence de Traitement au cœur de la transition agroécologique</p>
+    <button class="btn-start" onclick="startApp()">🚜 COMMENCER L'ENQUÊTE</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-logo">IFT</div>
+    <div>
+      <h1>Observatoire des Traitements Phytosanitaires </h1>
+      <p>Bac Pro CGEA • Agroécologie & Pilotage de l'Exploitation</p>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-chip">🏆 <span id="hdr-score">0</span> pts</div>
+    <div class="stat-chip">🎖️ <span id="hdr-level">Apprenti Technicien</span></div>
+    <div class="stat-chip">
+      <span>Avancement</span>
+      <div class="progress-mini"><div class="progress-mini-fill" id="hdr-progress-bar"></div></div>
+      <span id="hdr-progress-txt">0%</span>
+    </div>
+    <a class="icon-btn" href="https://ephy.anses.fr/" target="_blank" rel="noopener noreferrer">🧪 E-Phy ANSES</a>
+    <button class="icon-btn" id="btn-sound" onclick="toggleSound()">🔊 Son ON</button>
+    <button class="icon-btn" id="btn-theme" onclick="toggleTheme()">🌙 Mode sombre</button>
+  </div>
+</header>
+
+<!-- NAVIGATION TABS -->
+<nav class="tabs-bar" id="tabs-bar">
+  <button class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1')">1. Comprendre l'IFT <span id="lock-icon-tab1">🔒</span></button>
+  <button class="tab-btn" data-tab="tab2" onclick="switchTab('tab2')">2. Dossier d'Enquête (Documents) <span id="lock-icon-tab2">🔒</span></button>
+  <button class="tab-btn" data-tab="tab3" onclick="switchTab('tab3')">3. Simulateur & Calculs <span id="lock-icon-tab3">🔒</span></button>
+  <button class="tab-btn" data-tab="tab4" onclick="switchTab('tab4')">4. Atelier Cas Pratiques <span id="lock-icon-tab4">🔒</span></button>
+  <button class="tab-btn" data-tab="tab5" onclick="switchTab('tab5')">5. Escape Game : Mission HVE 🕵️</button>
+  <button class="tab-btn" data-tab="tab6" onclick="switchTab('tab6')">6. Quiz CGEA (30 Q.) 🎯</button>
+  <button class="tab-btn" data-tab="tab7" onclick="switchTab('tab7')">7. Tableau de Bord & Certificat 📊</button>
+  <button class="tab-btn" data-tab="tab8" onclick="switchTab('tab8')">8. Espace Enseignant & Sources 🎓 <span id="lock-icon-tab8">🔒</span></button>
+</nav>
+
+<main class="container">
+
+  <!-- ==================== ONGLET 1 : COMPRENDRE L'IFT ==================== -->
+  <section id="tab1" class="tab-panel active">
+    
+    <div id="lock-tab1" class="lock-box">
+      <h2>🔒 Partie 1 verrouillée</h2>
+      <p style="margin:10px 0; color:var(--text-muted)">Demande le mot de passe à ton enseignant pour ouvrir le module de découverte.</p>
+      <input type="text" id="pwd-tab1" class="lock-input" placeholder="Mot de passe" onkeyup="if(event.key==='Enter') unlockTab('tab1','IFT1')">
+      <button class="btn-primary" onclick="unlockTab('tab1','IFT1')">Déverrouiller</button>
+    </div>
+
+    <div id="content-tab1" style="display:none;">
+      <div class="card">
+        <h2 class="section-title">🌾 Pourquoi mesurer les traitements phytosanitaires ?</h2>
+        <p class="section-sub">Observe la parcelle de blé tendre et clique sur les zones interactives pour comprendre les enjeux agronomiques et environnementaux.</p>
+
+        <!-- CLEAN, STABLE SVG SCENE (NO BROKEN ORIGIN TRANSFORMS) -->
+        <div class="scene-wrapper">
+          <svg viewBox="0 0 960 410" style="width:100%; height:auto; display:block;">
+            <defs>
+              <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8ECAE6"/><stop offset="100%" stop-color="#E0F4FC"/>
+              </linearGradient>
+              <linearGradient id="soilG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7F5539"/><stop offset="100%" stop-color="#582F0E"/>
+              </linearGradient>
+              <linearGradient id="waterG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0077B6"/><stop offset="100%" stop-color="#00B4D8"/>
+              </linearGradient>
+            </defs>
+            <!-- Sky & Sun -->
+            <rect width="960" height="240" fill="url(#skyG)"/>
+            <circle cx="860" cy="65" r="36" fill="#FFB703" opacity="0.9"/>
+            <!-- Hills -->
+            <path d="M0,240 Q240,175 480,225 T960,200 L960,260 L0,260 Z" fill="#74C69D"/>
+
+            <!-- 1. Parcelle de blé -->
+            <g class="hotspot" onclick="inspectScene('parcelle')">
+              <rect x="0" y="245" width="665" height="165" fill="url(#soilG)"/>
+              <rect x="0" y="240" width="665" height="20" fill="#52B788"/>
+              <g fill="#E9C46A" stroke="#C99A4E" stroke-width="1.2">
+                <rect x="55" y="202" width="4" height="42" fill="#74A57F"/><ellipse cx="57" cy="196" rx="5" ry="11"/>
+                <rect x="115" y="198" width="4" height="46" fill="#74A57F"/><ellipse cx="117" cy="192" rx="5" ry="11"/>
+                <rect x="175" y="204" width="4" height="40" fill="#74A57F"/><ellipse cx="177" cy="198" rx="5" ry="11"/>
+                <rect x="235" y="199" width="4" height="45" fill="#74A57F"/><ellipse cx="237" cy="193" rx="5" ry="11"/>
+                <rect x="295" y="201" width="4" height="43" fill="#74A57F"/><ellipse cx="297" cy="195" rx="5" ry="11"/>
+                <rect x="355" y="197" width="4" height="47" fill="#74A57F"/><ellipse cx="357" cy="191" rx="5" ry="11"/>
+                <rect x="415" y="203" width="4" height="41" fill="#74A57F"/><ellipse cx="417" cy="197" rx="5" ry="11"/>
+                <rect x="475" y="200" width="4" height="44" fill="#74A57F"/><ellipse cx="477" cy="194" rx="5" ry="11"/>
+              </g>
+              <rect x="20" y="340" width="215" height="36" rx="18" fill="#1B4332"/>
+              <text x="127" y="363" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">🌾 1. Parcelle de blé (18 ha)</text>
+            </g>
+
+            <!-- 4. Cours d'eau & Bande enherbée -->
+            <g class="hotspot" onclick="inspectScene('eau')">
+              <rect x="665" y="235" width="38" height="175" fill="#40916C"/>
+              <text x="684" y="325" fill="#fff" font-size="11" font-weight="bold" transform="rotate(-90 684,325)" text-anchor="middle">Bande enherbée 5m</text>
+              <path d="M703,235 L960,235 L960,410 L703,410 Z" fill="url(#waterG)"/>
+              <path d="M735,280 Q805,265 875,280 T950,280" stroke="#90E0EF" stroke-width="4" fill="none"/>
+              <path d="M725,330 Q795,315 865,330 T945,330" stroke="#90E0EF" stroke-width="4" fill="none"/>
+              <rect x="725" y="350" width="215" height="36" rx="18" fill="#023E8A"/>
+              <text x="832" y="373" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">💧 4. Cours d'eau & ZNT</text>
+            </g>
+
+            <!-- 2. Pulvérisateur & Molécules (Fixed cleanly in place with smooth spray animation) -->
+            <g class="hotspot" onclick="inspectScene('pulverisateur')">
+              <!-- Boom (Rampe 24m) -->
+              <rect x="135" y="176" width="230" height="6" rx="3" fill="#D62828"/>
+              <!-- Spray Cones -->
+              <polygon class="spray-cone" points="150,182 128,238 172,238" fill="#219EBC"/>
+              <polygon class="spray-cone" points="215,182 193,238 237,238" fill="#219EBC"/>
+              <polygon class="spray-cone" points="285,182 263,238 307,238" fill="#219EBC"/>
+              <polygon class="spray-cone" points="350,182 328,238 372,238" fill="#219EBC"/>
+              <!-- Falling Molecules -->
+              <g class="spray-drop">
+                <circle cx="150" cy="188" r="4" fill="#0077B6"/>
+                <circle cx="215" cy="192" r="4.5" fill="#FFB703"/>
+                <circle cx="285" cy="188" r="4" fill="#0077B6"/>
+                <circle cx="350" cy="192" r="4.5" fill="#FFB703"/>
+              </g>
+              <text x="250" y="166" fill="#1B4332" font-size="11" font-weight="bold" text-anchor="middle">Buses anti-dérive • 150 L/ha • Molécules actives</text>
+              <!-- Tank & Cab -->
+              <rect x="200" y="128" width="76" height="46" rx="12" fill="#F4E1B9" stroke="#1B4332" stroke-width="2"/>
+              <rect x="276" y="118" width="42" height="56" rx="8" fill="#2D6A4F"/>
+              <rect x="288" y="125" width="24" height="20" rx="4" fill="#ADE8F4"/>
+              <!-- Wheels -->
+              <circle cx="218" cy="196" r="22" fill="#1D1E2C"/><circle cx="218" cy="196" r="9" fill="#FFB703"/>
+              <circle cx="302" cy="196" r="22" fill="#1D1E2C"/><circle cx="302" cy="196" r="9" fill="#FFB703"/>
+              <rect x="165" y="76" width="180" height="30" rx="15" fill="#D62828"/>
+              <text x="255" y="96" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🚜 2. Pulvérisateur (Clique !)</text>
+            </g>
+
+            <!-- 3. Chef d'exploitation -->
+            <g class="hotspot" transform="translate(565, 148)" onclick="inspectScene('agriculteur')">
+              <circle cx="28" cy="20" r="14" fill="#F4A261"/>
+              <path d="M12,16 Q28,2 44,16 Z" fill="#1B4332"/>
+              <rect x="14" y="36" width="28" height="44" rx="8" fill="#219EBC"/>
+              <rect x="34" y="46" width="18" height="14" rx="2" fill="#102A20"/>
+              <rect x="-45" y="84" width="150" height="32" rx="16" fill="#F77F00"/>
+              <text x="30" y="105" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">👨‍🌾 3. Chef d'exploit.</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- DETAILED SCENE INSPECTION PANEL -->
+        <div id="scene-detail-box" style="margin-top:18px; padding:20px; border-radius:16px; background:var(--bg-subtle); border-left:6px solid var(--blue-agri);">
+          <h3 id="scene-detail-title" style="color:var(--green-dark); margin-bottom:6px;">👆 Clique sur un élément de la scène (Parcelle, Pulvérisateur, Chef d'exploitation ou Cours d'eau)</h3>
+          <p id="scene-detail-text">Découvre concrètement comment le passage du pulvérisateur, le réglage de la dose et la protection des milieux aquatiques se traduisent dans le calcul de l'IFT.</p>
+          <div id="scene-detail-metrics" style="margin-top:10px; font-weight:700; color:var(--blue-agri);"></div>
+        </div>
+      </div>
+
+      <!-- NOTIONS CLES -->
+      <div class="grid-3">
+        <div class="card">
+          <h3 style="color:var(--green-dark); margin-bottom:8px;">📌 Définition officielle</h3>
+          <p>L'<strong>Indice de Fréquence de Traitement (IFT)</strong> mesure le nombre de doses de référence appliquées sur une parcelle durant une campagne culturale.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--blue-agri); margin-bottom:8px;">🎯 Objectifs agronomiques</h3>
+          <p>Évaluer l'intensité d'utilisation des produits phytosanitaires, comparer ses parcelles aux références régionales et piloter la réduction des intrants.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--orange-warn); margin-bottom:8px;">🌱 Démarches agroécologiques</h3>
+          <p>Indicateur clé des certifications <strong>HVE</strong> (Haute Valeur Environnementale), MAEC, groupes DEPHY et du plan national <strong>Ecophyto 2030</strong>.</p>
+        </div>
+      </div>
+
+      <!-- FRISE CHRONOLOGIQUE ECOPHYTO -->
+      <div class="card">
+        <h3 class="section-title">📅 Frise historique : du Grenelle à Ecophyto 2030</h3>
+        <p class="section-sub">Clique sur chaque étape pour afficher l'objectif politique et l'usage de l'IFT.</p>
+        <div class="timeline">
+          <div class="tl-step" onclick="showTimelineInfo(0)">
+            <div class="tl-year">2007 • Grenelle</div>
+            <strong>Grenelle de l'Environnement</strong>
+            <p style="font-size:0.86rem; color:var(--text-muted)">Prise de conscience nationale et création d'un indicateur commun : l'IFT.</p>
+          </div>
+          <div class="tl-step" onclick="showTimelineInfo(1)">
+            <div class="tl-year">2008 • Ecophyto I</div>
+            <strong>Premier plan national</strong>
+            <p style="font-size:0.86rem; color:var(--text-muted)">Objectif -50 % si possible en 10 ans. Création du réseau de fermes DEPHY.</p>
+          </div>
+          <div class="tl-step" onclick="showTimelineInfo(2)">
+            <div class="tl-year">2016 • Ecophyto II / II+</div>
+            <strong>CEPP & Agroécologie</strong>
+            <p style="font-size:0.86rem; color:var(--text-muted)">Déploiement des Certificats d'Économie de Produits Phytopharmaceutiques.</p>
+          </div>
+          <div class="tl-step" onclick="showTimelineInfo(3)">
+            <div class="tl-year">2024–2030 • Ecophyto 2030</div>
+            <strong>Nouvelle stratégie 2030</strong>
+            <p style="font-size:0.86rem; color:var(--text-muted)">Réduction de 50 % des usages et des risques, essor du biocontrôle et des OAD.</p>
+          </div>
+        </div>
+        <div id="tl-detail" style="margin-top:14px; padding:14px; border-radius:12px; background:var(--bg-subtle); font-weight:600;">
+          💡 Astuce : Le réseau <strong>DEPHY Ferme</strong> a prouvé qu'il est possible de réduire l'IFT de 20 à 30 % sans perte de marge nette grâce aux leviers agronomiques.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ONGLET 2 : DOSSIER D'ENQUETE (ONGLETS PAR DOCUMENT, SANS BOUTON VALIDER MON ANALYSE) ==================== -->
+  <section id="tab2" class="tab-panel">
+    
+    <div id="lock-tab2" class="lock-box">
+      <h2>🔒 Partie 2 verrouillée</h2>
+      <p style="margin:10px 0; color:var(--text-muted)">Entre le mot de passe fourni par ton enseignant pour ouvrir le dossier d'enquête documentaire.</p>
+      <input type="text" id="pwd-tab2" class="lock-input" placeholder="Mot de passe" onkeyup="if(event.key==='Enter') unlockTab('tab2','IFT2')">
+      <button class="btn-primary" onclick="unlockTab('tab2','IFT2')">Déverrouiller</button>
+    </div>
+
+    <div id="content-tab2" style="display:none;">
+      <h2 class="section-title">📂 Dossier d'Enquête : Analyse de documents professionnels</h2>
+      <p class="section-sub">Sélectionne chaque onglet de document ci-dessous pour étudier les pièces à conviction avant de passer aux calculs.</p>
+
+      <!-- SUB-TABS FOR DOCUMENTS -->
+      <div class="doc-subtabs">
+        <button class="doc-subtab-btn active" data-doc="doc1" onclick="switchDocTab('doc1')">📁 Document 1 : Évolution IFT France</button>
+        <button class="doc-subtab-btn" data-doc="doc2" onclick="switchDocTab('doc2')">📁 Document 2 : Rapport INRAE / Ecophyto</button>
+        <button class="doc-subtab-btn" data-doc="doc3" onclick="switchDocTab('doc3')">📁 Document 3 : Carte de 3 exploitations</button>
+        <button class="doc-subtab-btn" data-doc="doc4" onclick="switchDocTab('doc4')">📁 Document 4 : Biocontrôle & PPNU</button>
+      </div>
+
+      <!-- DOC 1 -->
+      <div id="doc1" class="doc-panel active">
+        <div class="dossier-body">
+          <div class="grid-2">
+            <div>
+              <h3 style="margin-bottom:10px;">Graphique Agreste / IFT Grandes Cultures (2010–2025)</h3>
+              <svg viewBox="0 0 500 250" style="width:100%; background:var(--bg-subtle); border-radius:14px; padding:10px;">
+                <line x1="50" y1="200" x2="470" y2="200" stroke="currentColor" stroke-width="2"/>
+                <line x1="50" y1="30" x2="50" y2="200" stroke="currentColor" stroke-width="2"/>
+                <line x1="50" y1="135" x2="470" y2="135" stroke="#52B788" stroke-dasharray="6,4" stroke-width="2"/>
+                <text x="315" y="128" fill="#2D6A4F" font-size="11" font-weight="bold">Trajectoire cible Ecophyto</text>
+                <polyline fill="none" stroke="#219EBC" stroke-width="4" points="65,95 130,82 195,74 260,88 325,92 390,104 455,112"/>
+                <circle cx="65" cy="95" r="5" fill="#1B4332"/><text x="55" y="83" font-size="11" fill="currentColor">3,9</text>
+                <circle cx="195" cy="74" r="5" fill="#D62828"/><text x="185" y="62" font-size="11" fill="#D62828" font-weight="bold">4,4 (pic)</text>
+                <circle cx="325" cy="92" r="5" fill="#1B4332"/><text x="315" y="80" font-size="11" fill="currentColor">3,95</text>
+                <circle cx="455" cy="112" r="6" fill="#2D6A4F"/><text x="435" y="100" font-size="11" fill="#2D6A4F" font-weight="bold">3,55</text>
+                <text x="52" y="220" font-size="11" fill="currentColor">2010</text>
+                <text x="182" y="220" font-size="11" fill="currentColor">2016</text>
+                <text x="312" y="220" font-size="11" fill="currentColor">2020</text>
+                <text x="440" y="220" font-size="11" fill="currentColor">2025</text>
+                <text x="15" y="42" font-size="11" fill="currentColor">IFT</text>
+              </svg>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">Source : D'après Agreste / Indicateurs de suivi Ecophyto 2030 (IFT hors biocontrôle).</p>
+            </div>
+            <div>
+              <h4>🔍 Analyse du Document 1 :</h4>
+              <p style="margin:8px 0; font-size:0.92rem;">Entre 2010 et 2016, l'IFT moyen en grandes cultures a augmenté sous l'effet de pressions parasitaires et de résistances. Depuis 2018, l'allongement des rotations, les variétés tolérantes et les OAD amorcent une baisse progressive.</p>
+              <label style="font-weight:700; display:block; margin-top:10px;">Question ouverte 1 — Décris l'évolution de l'IFT entre 2010 et 2025 et propose deux causes agronomiques :</label>
+              <textarea id="open-doc1" rows="4" placeholder="Note tes observations pour la discussion en classe..." oninput="addScore('opendoc_1', 10, 'Analyse documentaire')"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOC 2 -->
+      <div id="doc2" class="doc-panel">
+        <div class="dossier-body">
+          <h3>Extrait du rapport INRAE / Ecophyto (Butault et al.)</h3>
+          <blockquote style="background:var(--bg-subtle); padding:16px; border-left:5px solid var(--green-light); border-radius:10px; font-style:italic; margin:14px 0;">
+            « Les résultats du réseau DEPHY montrent qu'une réduction de 25 à 30 % de l'IFT total en systèmes de grandes cultures est atteignable sans dégradation de la marge semi-nette. La reconception des systèmes (diversification des rotations, décalage des semis, désherbage mécanique) permet de compenser une légère baisse de rendement brut par une forte économie de charges opérationnelles phytosanitaires. »
+          </blockquote>
+          <label style="font-weight:700; display:block;">Question ouverte 2 — Explique pourquoi un agriculteur peut maintenir son revenu (marge) tout en réduisant son IFT :</label>
+          <textarea id="open-doc2" rows="4" placeholder="Note ton analyse sur charges opérationnelles, rendement et marge..." oninput="addScore('opendoc_2', 10, 'Analyse documentaire')"></textarea>
+        </div>
+      </div>
+
+      <!-- DOC 3 -->
+      <div id="doc3" class="doc-panel">
+        <div class="dossier-body">
+          <h3>Carte comparative de 3 exploitations du bassin versant</h3>
+          <div class="grid-3" style="margin:14px 0;">
+            <div style="background:var(--bg-subtle); padding:14px; border-radius:14px; border-top:5px solid #D62828;">
+              <strong>🚜 Exploitation A (140 ha)</strong>
+              <p style="font-size:0.88rem; margin-top:6px;">Rotation courte Colza–Blé–Orge • Labour systématique • Doses pleines systématiques.<br><strong>IFT moyen : 4,6</strong> (Réf. rég. : 3,4)</p>
+            </div>
+            <div style="background:var(--bg-subtle); padding:14px; border-radius:14px; border-top:5px solid #F77F00;">
+              <strong>🌾 Exploitation B (165 ha)</strong>
+              <p style="font-size:0.88rem; margin-top:6px;">Rotation de 4 ans avec pois • OAD maladies • Baisse des doses herbicides de 20 %.<br><strong>IFT moyen : 3,1</strong> (Réf. rég. : 3,4)</p>
+            </div>
+            <div style="background:var(--bg-subtle); padding:14px; border-radius:14px; border-top:5px solid #2D6A4F;">
+              <strong>🌱 Exploitation C (120 ha - HVE)</strong>
+              <p style="font-size:0.88rem; margin-top:6px;">Rotation longue 6 ans (luzerne, tournesol, blé) • Binage mécanique • Biocontrôle.<br><strong>IFT moyen : 1,7</strong> (Réf. rég. : 3,4)</p>
+            </div>
+          </div>
+          <label style="font-weight:700; display:block;">Question ouverte 3 — Quelle exploitation est la mieux placée pour protéger le captage d'eau potable voisin et obtenir la certification HVE ? Justifie :</label>
+          <textarea id="open-doc3" rows="3" placeholder="Compare les systèmes de culture des exploitations A, B et C..." oninput="addScore('opendoc_3', 10, 'Analyse documentaire')"></textarea>
+        </div>
+      </div>
+
+      <!-- DOC 4 (NEW DOCUMENT: BIOCONTROLE & PPNU) -->
+      <div id="doc4" class="doc-panel">
+        <div class="dossier-body">
+          <h3>Fiche technique — Biocontrôle, leviers alternatifs et gestion des PPNU</h3>
+          <p style="margin:10px 0;">Les produits de <strong>biocontrôle</strong> (micro-organismes, médiateurs chimiques comme les phéromones, substances naturelles) font l'objet d'un suivi distinct de l'IFT chimique afin d'encourager leur adoption. Parallèlement, tout produit dont l'autorisation de mise sur le marché (AMM) est retirée ou périmée devient un <strong>PPNU</strong> (Produit Phytopharmaceutique Non Utilisable) à confier à la filière spécialisée (ADIVALOR).</p>
+          <label style="font-weight:700; display:block; margin-top:10px;">Question ouverte 4 — Pourquoi distingue-t-on l'IFT Biocontrôle de l'IFT Hors-Biocontrôle, et que doit faire l'agriculteur avec un bidon devenu PPNU ?</label>
+          <textarea id="open-doc4" rows="3" placeholder="Rédige ta réponse..." oninput="addScore('opendoc_4', 10, 'Analyse documentaire')"></textarea>
+        </div>
+      </div>
+
+      <!-- QCM DE SYNTHESE DOCUMENTAIRE -->
+      <div class="card">
+        <h3>✅ Vérification des acquis documentaires (QCM)</h3>
+        <div id="doc-qcm-list"></div>
+        <button class="btn-primary" style="margin-top:12px;" onclick="checkDocQCM()">Valider mes réponses au QCM</button>
+        <div id="doc-qcm-feedback" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ONGLET 3 : SIMULATEUR & CALCULS ==================== -->
+  <section id="tab3" class="tab-panel">
+    
+    <div id="lock-tab3" class="lock-box">
+      <h2>🔒 Partie 3 verrouillée</h2>
+      <p style="margin:10px 0; color:var(--text-muted)">Entre le mot de passe de l'enseignant pour accéder au simulateur IFT.</p>
+      <input type="text" id="pwd-tab3" class="lock-input" placeholder="Mot de passe" onkeyup="if(event.key==='Enter') unlockTab('tab3','IFT3')">
+      <button class="btn-primary" onclick="unlockTab('tab3','IFT3')">Déverrouiller</button>
+    </div>
+
+    <div id="content-tab3" style="display:none;">
+      <div class="card">
+        <h2 class="section-title">🧮 Les bases du calcul de l'IFT</h2>
+        <p class="section-sub">Manipule le simulateur professionnel pour observer comment la dose appliquée et la dose de référence homologuée déterminent l'IFT d'un passage.</p>
+
+        <div style="background:linear-gradient(135deg, #1B4332, #219EBC); color:#fff; padding:20px; border-radius:18px; text-align:center; margin-bottom:22px;">
+          <div style="font-size:0.9rem; text-transform:uppercase; letter-spacing:1.2px; opacity:0.9;">Formule officielle réglementaire</div>
+          <div style="font-size:clamp(1.3rem, 3vw, 2rem); font-weight:900; margin:6px 0;">
+            IFT = Dose appliquée ÷ Dose de référence (homologuée)
+          </div>
+          <div style="font-size:0.88rem; opacity:0.92;">Note : L'IFT d'une parcelle sur une campagne est la somme des IFT de chaque traitement réalisé.</div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label style="font-weight:700;">1. Dose réellement appliquée au champ (L/ha ou kg/ha) : <span id="lbl-dose-app" style="color:var(--blue-agri); font-size:1.15rem;">0.80</span></label>
+            <input type="range" id="rng-dose-app" min="0" max="3" step="0.05" value="0.80" oninput="syncSim('rng')">
+            <input type="number" id="num-dose-app" min="0" max="10" step="0.05" value="0.80" oninput="syncSim('num')">
+
+            <label style="font-weight:700; display:block; margin-top:16px;">2. Dose de référence homologuée (AMM) (L/ha ou kg/ha) : <span id="lbl-dose-ref" style="color:var(--green-dark); font-size:1.15rem;">1.00</span></label>
+            <input type="range" id="rng-dose-ref" min="0.2" max="3" step="0.05" value="1.00" oninput="syncSim('rng')">
+            <input type="number" id="num-dose-ref" min="0.1" max="10" step="0.05" value="1.00" oninput="syncSim('num')">
+
+            <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-secondary" onclick="presetSim(0.6, 1.0)">Exemple : Dose modulée (0,6 / 1,0)</button>
+              <button class="btn-secondary" onclick="presetSim(1.0, 1.0)">Exemple : Pleine dose (1,0 / 1,0)</button>
+              <button class="btn-secondary" onclick="presetSim(1.2, 1.0)">Exemple : Surdosage (1,2 / 1,0)</button>
+            </div>
+          </div>
+
+          <div class="gauge-container" style="background:var(--bg-subtle); border-radius:20px;">
+            <svg width="210" height="210" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(128,128,128,0.2)" stroke-width="18"/>
+              <circle id="gauge-circle" cx="100" cy="100" r="80" fill="none" stroke="#52B788" stroke-width="18"
+                stroke-dasharray="502.6" stroke-dashoffset="100" stroke-linecap="round"
+                transform="rotate(-90 100 100)" style="transition: stroke-dashoffset 0.4s ease, stroke 0.4s ease;"/>
+              <text x="100" y="95" text-anchor="middle" font-size="34" font-weight="900" fill="currentColor" id="gauge-val">0,80</text>
+              <text x="100" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-muted)">Indice IFT</text>
+            </svg>
+            <div id="gauge-status" class="ift-badge-status" style="background:rgba(82,183,136,0.22); color:#1B4332;">
+              🟢 IFT &lt; 1 : Dose réduite (économies d'intrants)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ONGLET 4 : ATELIER CAS PRATIQUES ==================== -->
+  <section id="tab4" class="tab-panel">
+    
+    <div id="lock-tab4" class="lock-box">
+      <h2>🔒 Partie 4 verrouillée</h2>
+      <p style="margin:10px 0; color:var(--text-muted)">Demande le mot de passe de l'atelier de calculs à ton enseignant.</p>
+      <input type="text" id="pwd-tab4" class="lock-input" placeholder="Mot de passe" onkeyup="if(event.key==='Enter') unlockTab('tab4','IFT4')">
+      <button class="btn-primary" onclick="unlockTab('tab4','IFT4')">Déverrouiller</button>
+    </div>
+
+    <div id="content-tab4" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+        <div>
+          <h2 class="section-title">🧪 Atelier de Calculs Agronomiques</h2>
+          <p class="section-sub" style="margin-bottom:0;">Vérifie les doses homologuées sur <a href="https://ephy.anses.fr/" target="_blank" rel="noopener noreferrer" style="color:var(--blue-agri); font-weight:700;">E-Phy ANSES</a> et résous les 5 cas pratiques.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn-secondary" href="https://ephy.anses.fr/" target="_blank" rel="noopener noreferrer">🔗 Ouvrir E-Phy ANSES</a>
+          <button class="btn-primary" onclick="openMiniCalc()">🖩 Mini-Calculatrice (coin haut-droit)</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- EXERCICE 1 -->
+        <div class="card" id="ex-card-1">
+          <span style="background:var(--beige-cereal); color:#2B2110; padding:4px 12px; border-radius:99px; font-size:0.8rem; font-weight:800;">Exercice 1 • Blé tendre (Herbicide)</span>
+          <h3 style="margin:10px 0;">Désherbage sortie d'hiver</h3>
+          <p>Dose appliquée : <strong>0,8 L/ha</strong><br>Dose homologuée (référence) : <strong>1 L/ha</strong></p>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <input type="number" step="0.01" id="ans-ex-1" placeholder="Ton résultat IFT...">
+            <button class="btn-primary" onclick="checkPracticeEx(1, 0.8)">Vérifier</button>
+          </div>
+          <div id="fb-ex-1" style="margin-top:10px; font-weight:700;"></div>
+        </div>
+
+        <!-- EXERCICE 2 -->
+        <div class="card" id="ex-card-2">
+          <span style="background:var(--beige-cereal); color:#2B2110; padding:4px 12px; border-radius:99px; font-size:0.8rem; font-weight:800;">Exercice 2 • Colza (Fongicide)</span>
+          <h3 style="margin:10px 0;">Protection sclérotinia au stade G1</h3>
+          <p>Dose appliquée : <strong>0,6 L/ha</strong><br>Dose homologuée (référence) : <strong>0,8 L/ha</strong></p>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <input type="number" step="0.01" id="ans-ex-2" placeholder="Ton résultat IFT...">
+            <button class="btn-primary" onclick="checkPracticeEx(2, 0.75)">Vérifier</button>
+          </div>
+          <div id="fb-ex-2" style="margin-top:10px; font-weight:700;"></div>
+        </div>
+
+        <!-- EXERCICE 3 -->
+        <div class="card" id="ex-card-3">
+          <span style="background:var(--beige-cereal); color:#2B2110; padding:4px 12px; border-radius:99px; font-size:0.8rem; font-weight:800;">Exercice 3 • Orge d'hiver (Cumul)</span>
+          <h3 style="margin:10px 0;">Calcul de l'IFT total (2 passages)</h3>
+          <p>Traitement 1 : <strong>0,5 L/ha</strong> (Dose réf. : <strong>1 L/ha</strong>)<br>Traitement 2 : <strong>0,75 L/ha</strong> (Dose réf. : <strong>1 L/ha</strong>)</p>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <input type="number" step="0.01" id="ans-ex-3" placeholder="IFT total...">
+            <button class="btn-primary" onclick="checkPracticeEx(3, 1.25)">Vérifier</button>
+          </div>
+          <div id="fb-ex-3" style="margin-top:10px; font-weight:700;"></div>
+        </div>
+
+        <!-- EXERCICE 4 : LIMITEUR DE CROISSANCE -->
+        <div class="card" id="ex-card-4">
+          <span style="background:#D8F3DC; color:#1B4332; padding:4px 12px; border-radius:99px; font-size:0.8rem; font-weight:800;">Exercice 4 • Blé tendre (Limiteur de croissance)</span>
+          <h3 style="margin:10px 0;">Régulateur anti-verse (élongation)</h3>
+          <p>Pour éviter la verse sur une variété sensible en sol profond, l'agriculteur applique <strong>0,9 L/ha</strong> de régulateur de croissance (dose homologuée : <strong>1,5 L/ha</strong>).<br><em>Rappel : Les régulateurs entrent dans l'IFT Hors-Herbicides !</em></p>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <input type="number" step="0.01" id="ans-ex-4" placeholder="IFT régulateur...">
+            <button class="btn-primary" onclick="checkPracticeEx(4, 0.6)">Vérifier</button>
+          </div>
+          <div id="fb-ex-4" style="margin-top:10px; font-weight:700;"></div>
+        </div>
+
+        <!-- EXERCICE 5 : PRODUIT DE BIOCONTROLE -->
+        <div class="card" id="ex-card-5" style="grid-column: 1 / -1;">
+          <span style="background:#CAF0F8; color:#023E8A; padding:4px 12px; border-radius:99px; font-size:0.8rem; font-weight:800;">Exercice 5 • Biocontrôle vs Chimique</span>
+          <h3 style="margin:10px 0;">Distinction IFT Chimique (Hors-Biocontrôle) vs IFT Biocontrôle</h3>
+          <p>Sur une parcelle, l'exploitant réalise :<br>
+          • 1 fongicide conventionnel : <strong>0,4 L/ha</strong> (dose réf. <strong>0,8 L/ha</strong>)<br>
+          • 1 produit de <strong>biocontrôle</strong> (<em>Bacillus thuringiensis</em>) : <strong>0,75 kg/ha</strong> (dose réf. <strong>1 kg/ha</strong>)<br>
+          <strong>Question :</strong> Quel est l'<strong>IFT Hors-Biocontrôle</strong> ?</p>
+          <div style="display:flex; gap:10px; margin-top:14px; max-width:420px;">
+            <input type="number" step="0.01" id="ans-ex-5" placeholder="IFT Hors-Biocontrôle...">
+            <button class="btn-primary" onclick="checkPracticeEx(5, 0.5)">Vérifier</button>
+          </div>
+          <div id="fb-ex-5" style="margin-top:10px; font-weight:700;"></div>
+        </div>
+      </div>
+
+      <!-- GENERATEUR AUTOMATIQUE D'EXERCICES -->
+      <div class="card" style="border:2px solid var(--blue-agri);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h3>🎲 Générateur d'entraînement illimité</h3>
+          <button class="btn-primary" onclick="generateRandomProblem()">Générer un nouveau cas</button>
+        </div>
+        <div id="random-prob-box" style="margin-top:14px; padding:16px; background:var(--bg-subtle); border-radius:14px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ONGLET 5 : ESCAPE GAME MISSION HVE ==================== -->
+  <section id="tab5" class="tab-panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2 class="section-title">🕵️ Escape Game : Mission Ecophyto — Audit HVE</h2>
+          <p class="section-sub" style="margin-bottom:0;">Tu es conseiller agroenvironnemental. L'EARL des Trois Chênes (180 ha) vise la certification <strong>HVE Niveau 3</strong>. Explore la cour de ferme et résous les <strong>6 énigmes</strong> d'audit !</p>
+        </div>
+        <div class="stat-chip" style="font-size:1rem;">Score Audit : <strong id="eg-score">0</strong> / 100 pts (<span id="eg-found">0</span>/6 indices)</div>
+      </div>
+
+      <div class="scene-wrapper" style="margin-top:18px; background:#E9EDC9;">
+        <svg viewBox="0 0 960 400" style="width:100%; height:auto; display:block;">
+          <rect width="960" height="210" fill="#A8DADC"/>
+          <rect y="210" width="960" height="190" fill="#CCD5AE"/>
+          <polygon points="40,140 240,70 440,140" fill="#6B705C"/>
+          <rect x="60" y="140" width="360" height="140" fill="#E6CCB2" stroke="#7F5539" stroke-width="3"/>
+          <g class="hotspot" onclick="openAuditEnigma(0)">
+            <rect x="85" y="175" width="75" height="95" rx="6" fill="#D62828"/>
+            <text x="122" y="215" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">LOCAL</text>
+            <text x="122" y="230" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">PHYTO</text>
+            <circle cx="122" cy="158" r="14" fill="#FFB703"/><text x="122" y="163" fill="#000" font-size="13" font-weight="900" text-anchor="middle">1</text>
+          </g>
+          <g class="hotspot" onclick="openAuditEnigma(1)">
+            <rect x="210" y="220" width="120" height="50" rx="10" fill="#219EBC"/>
+            <circle cx="235" cy="275" r="18" fill="#1D1E2C"/><circle cx="305" cy="275" r="18" fill="#1D1E2C"/>
+            <line x1="185" y1="235" x2="355" y2="235" stroke="#D62828" stroke-width="5"/>
+            <circle cx="270" cy="198" r="14" fill="#FFB703"/><text x="270" y="203" fill="#000" font-size="13" font-weight="900" text-anchor="middle">2</text>
+          </g>
+          <g class="hotspot" onclick="openAuditEnigma(2)">
+            <rect x="460" y="160" width="140" height="110" rx="10" fill="#F4E1B9" stroke="#7F5539" stroke-width="2"/>
+            <text x="530" y="210" fill="#1B4332" font-size="13" font-weight="bold" text-anchor="middle">📋 REGISTRE</text>
+            <text x="530" y="228" fill="#1B4332" font-size="12" font-weight="bold" text-anchor="middle">PHYTO & PPNU</text>
+            <circle cx="530" cy="140" r="14" fill="#FFB703"/><text x="530" y="145" fill="#000" font-size="13" font-weight="900" text-anchor="middle">3</text>
+          </g>
+          <g class="hotspot" onclick="openAuditEnigma(3)">
+            <line x1="665" y1="120" x2="665" y2="265" stroke="#1D1E2C" stroke-width="5"/>
+            <rect x="645" y="135" width="40" height="25" rx="4" fill="#fff" stroke="#219EBC" stroke-width="2"/>
+            <text x="665" y="285" fill="#102A20" font-size="12" font-weight="bold" text-anchor="middle">Station OAD</text>
+            <circle cx="665" cy="100" r="14" fill="#FFB703"/><text x="665" y="105" fill="#000" font-size="13" font-weight="900" text-anchor="middle">4</text>
+          </g>
+          <g class="hotspot" onclick="openAuditEnigma(4)">
+            <rect x="735" y="175" width="200" height="95" rx="14" fill="#52B788"/>
+            <text x="835" y="220" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">🌾 PARCELLE N°4</text>
+            <text x="835" y="238" fill="#fff" font-size="11" text-anchor="middle">Rotation & Désherbage</text>
+            <circle cx="835" cy="154" r="14" fill="#FFB703"/><text x="835" y="159" fill="#000" font-size="13" font-weight="900" text-anchor="middle">5</text>
+          </g>
+          <g class="hotspot" onclick="openAuditEnigma(5)">
+            <rect x="460" y="305" width="475" height="65" rx="16" fill="#1B4332"/>
+            <text x="695" y="343" fill="#95D5B2" font-size="14" font-weight="bold" text-anchor="middle">🌳 6. Haie bocagère, ZNT & Infrastructures Agroécologiques (IAE)</text>
+            <circle cx="485" cy="337" r="14" fill="#FFB703"/><text x="485" y="342" fill="#000" font-size="13" font-weight="900" text-anchor="middle">6</text>
+          </g>
+        </svg>
+      </div>
+
+      <div id="audit-enigma-panel" style="margin-top:20px; padding:22px; border-radius:18px; background:var(--bg-subtle); border:2px solid var(--green-light);">
+        <h3>🔍 Sélectionne un point numéroté (1 à 6) sur le plan de l'exploitation pour lancer l'audit HVE !</h3>
+      </div>
+
+      <div id="audit-final-verdict" style="display:none; margin-top:20px; padding:22px; border-radius:18px; background:linear-gradient(135deg, #1B4332, #219EBC); color:#fff;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== ONGLET 6 : QUIZ CGEA 30 QUESTIONS ==================== -->
+  <section id="tab6" class="tab-panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 class="section-title">🎯 Entraînement Bac Pro CGEA — Banque de 30 questions</h2>
+          <p class="section-sub" style="margin-bottom:0;">Questions tirées aléatoirement sur l'IFT, la réglementation phytosanitaire, HVE et l'agroécologie.</p>
+        </div>
+        <button class="btn-primary" onclick="loadQuizBatch()">🔄 Tirer 5 nouvelles questions</button>
+      </div>
+      <div id="quiz-30-container" style="margin-top:18px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== ONGLET 7 : TABLEAU DE BORD & CERTIFICAT ==================== -->
+  <section id="tab7" class="tab-panel">
+    <h2 class="section-title">📊 Tableau de Bord Agronomique</h2>
+    <div class="grid-4">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2rem;">🏆</div>
+        <div style="font-size:1.8rem; font-weight:900; color:var(--green-dark);" id="kpi-score">0 pts</div>
+        <div style="color:var(--text-muted); font-size:0.88rem;">Score global</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2rem;">📈</div>
+        <div style="font-size:1.8rem; font-weight:900; color:var(--blue-agri);" id="kpi-prog">0 %</div>
+        <div style="color:var(--text-muted); font-size:0.88rem;">Progression séance</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2rem;">✅</div>
+        <div style="font-size:1.8rem; font-weight:900; color:var(--green-light);" id="kpi-ex">0</div>
+        <div style="color:var(--text-muted); font-size:0.88rem;">Activités validées</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:2rem;">⏱️</div>
+        <div style="font-size:1.8rem; font-weight:900; color:var(--orange-warn);" id="kpi-time">00:00</div>
+        <div style="color:var(--text-muted); font-size:0.88rem;">Temps d'enquête</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px;">🎖️ Badges de compétences débloqués</h3>
+      <div class="grid-4" id="badges-grid"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;">📉 Profil de maîtrise par compétence</h3>
+      <div id="skills-bars"></div>
+    </div>
+
+    <div class="card" id="certificate-printable" style="border:3px solid var(--green-dark); background:var(--bg-card-solid);">
+      <div style="text-align:center; padding:16px;">
+        <div style="font-size:0.85rem; letter-spacing:2px; text-transform:uppercase; color:var(--blue-agri); font-weight:800;">Ministère de l'Agriculture • Terminale Bac Pro CGEA</div>
+        <h2 style="font-size:2rem; color:var(--green-dark); margin:8px 0;">CERTIFICAT DE RÉUSSITE — MISSION IFT</h2>
+        <p style="color:var(--text-muted);">Attestation de maîtrise du calcul et de l'interprétation de l'Indice de Fréquence de Traitement</p>
+        
+        <p style="font-size:1.05rem; margin-top:14px;">Score obtenu : <strong id="cert-score">0</strong> points • Niveau atteint : <strong id="cert-level">Apprenti Technicien</strong></p>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;" id="cert-date"></p>
+        <div style="margin-top:20px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="celebrateCert()">🎆 Célébrer & Imprimer / Export PDF</button>
+          <button class="btn-secondary" onclick="resetProgress()">🔄 Réinitialiser la session</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ONGLET 8 : CORRECTION ENSEIGNANT & SOURCES ==================== -->
+  <section id="tab8" class="tab-panel">
+    
+    <div id="lock-tab8" class="lock-box">
+      <h2>🔒 Espace Correction Enseignant</h2>
+      <p style="margin:10px 0; color:var(--text-muted)">Réservé à l'enseignant (Mot de passe : <code>PROFIFT</code>).</p>
+      <input type="text" id="pwd-tab8" class="lock-input" placeholder="Mot de passe" onkeyup="if(event.key==='Enter') unlockTab('tab8','PROFIFT')">
+      <button class="btn-primary" onclick="unlockTab('tab8','PROFIFT')">Déverrouiller</button>
+    </div>
+
+    <div id="content-tab8" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2 class="section-title">🎓 Corrigé Détaillé & Fiche Pédagogique Enseignant</h2>
+          <button class="btn-primary" onclick="unlockAllTabsForProjection()">🔓 Tout déverrouiller pour projection</button>
+        </div>
+        <p class="section-sub">Codes de déverrouillage élèves : Partie 1 = <strong>IFT1</strong> | Partie 2 = <strong>IFT2</strong> | Partie 3 = <strong>IFT3</strong> | Partie 4 = <strong>IFT4</strong> | Correction = <strong>PROFIFT</strong>.</p>
+
+        <div class="grid-2">
+          <div style="background:var(--bg-subtle); padding:16px; border-radius:14px;">
+            <h4>✅ Corrigé Atelier de Calculs (Partie 4)</h4>
+            <ul style="margin:10px 0 0 18px; line-height:1.7;">
+              <li><strong>Exercice 1 (Blé tendre herbicide) :</strong> IFT = 0,8 ÷ 1 = <strong>0,80</strong>.</li>
+              <li><strong>Exercice 2 (Colza fongicide) :</strong> IFT = 0,6 ÷ 0,8 = <strong>0,75</strong>.</li>
+              <li><strong>Exercice 3 (Orge cumul 2 traitements) :</strong> 0,5/1 + 0,75/1 = <strong>1,25</strong>.</li>
+              <li><strong>Exercice 4 (Limiteur de croissance) :</strong> IFT = 0,9 ÷ 1,5 = <strong>0,60</strong> (IFT Hors-Herbicides).</li>
+              <li><strong>Exercice 5 (Biocontrôle) :</strong> IFT chimique = 0,4 ÷ 0,8 = <strong>0,50</strong> (le produit de biocontrôle a un IFT suivi à part).</li>
+            </ul>
+          </div>
+          <div style="background:var(--bg-subtle); padding:16px; border-radius:14px;">
+            <h4>✅ Corrigé Escape Game HVE (Partie 5)</h4>
+            <ul style="margin:10px 0 0 18px; line-height:1.7;">
+              <li><strong>1. Local Phyto :</strong> Séparation des produits CMR, rétention, ventilation.</li>
+              <li><strong>2. Pulvérisateur :</strong> Buses anti-dérive, contrôle technique ≤ 3 ans, dilution/épandage du fond de cuve.</li>
+              <li><strong>3. Registre & PPNU :</strong> Registre conservé 5 ans, PPNU remis à ADIVALOR.</li>
+              <li><strong>4. Station OAD :</strong> Vent ≤ 19 km/h et hygrométrie &gt; 60 %.</li>
+              <li><strong>5. Parcelle Blé :</strong> 0,7/1 + 0,6/1 + 0,75/1,5 = <strong>1,80</strong> (&lt; 2,60 → conforme).</li>
+              <li><strong>6. ZNT & IAE :</strong> ZNT cours d'eau (≥ 5 m) et ≥ 10 % d'IAE.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📚 Bibliographie & Ressources Officielles</h3>
+        <p style="margin:10px 0;"><strong>Définition PPNU :</strong> Un <em>Produit Phytopharmaceutique Non Utilisable</em> est un produit dont l'autorisation de mise sur le marché (AMM) a été retirée ou a expiré, ou un produit périmé / abîmé / non identifié que l'agriculteur ne peut plus utiliser légalement et doit remettre à une filière agréée (ADIVALOR).</p>
+        <ul style="margin-left:20px; line-height:1.8; font-size:0.92rem;">
+          <li><strong>E-Phy ANSES (Catalogue des produits phytopharmaceutiques et doses homologuées) :</strong> <a href="https://ephy.anses.fr/" target="_blank" rel="noopener noreferrer">ephy.anses.fr</a></li>
+          <li><strong>Ministère de l'Agriculture :</strong> <a href="https://agriculture.gouv.fr" target="_blank" rel="noopener noreferrer">agriculture.gouv.fr</a> • <strong>Ecophyto 2030 :</strong> <a href="https://ecophyto.gouv.fr" target="_blank" rel="noopener noreferrer">ecophyto.gouv.fr</a></li>
+          <li><strong>Agreste :</strong> <a href="https://agreste.agriculture.gouv.fr" target="_blank" rel="noopener noreferrer">agreste.agriculture.gouv.fr</a> • <strong>OFB :</strong> <a href="https://www.ofb.gouv.fr" target="_blank" rel="noopener noreferrer">ofb.gouv.fr</a></li>
+          <li><strong>INRAE (Butault et al.) :</strong> <a href="https://www.inrae.fr" target="_blank" rel="noopener noreferrer">inrae.fr</a> • <strong>ARVALIS :</strong> <a href="https://www.arvalis.fr" target="_blank" rel="noopener noreferrer">arvalis.fr</a> • <strong>Terres Inovia :</strong> <a href="https://www.terresinovia.fr" target="_blank" rel="noopener noreferrer">terresinovia.fr</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- PHYTOBOT MASCOT -->
+<div id="phytobot-widget">
+  <div class="bot-bubble" id="phytobot-msg">
+    👋 Salut ! Je suis <strong>PhytoBot</strong>, ton assistant CGEA. Clique sur les éléments du champ pour démarrer !
+  </div>
+  <svg class="bot-avatar" viewBox="0 0 100 100" onclick="botTip()" title="Clique sur PhytoBot pour un conseil !">
+    <circle cx="50" cy="54" r="38" fill="#1B4332"/>
+    <rect x="26" y="34" width="48" height="34" rx="14" fill="#FAFAFA" stroke="#52B788" stroke-width="4"/>
+    <circle cx="40" cy="50" r="5" fill="#219EBC"/>
+    <circle cx="60" cy="50" r="5" fill="#219EBC"/>
+    <path d="M42,60 Q50,66 58,60" stroke="#1B4332" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M50,16 C50,6 64,6 62,16 C58,20 50,20 50,16 Z" fill="#52B788"/>
+    <path d="M50,16 C50,8 36,8 38,16 C42,20 50,20 50,16 Z" fill="#74C69D"/>
+  </svg>
+</div>
+
+<!-- FLOATING TOP-RIGHT MINI CALCULATOR -->
+<div class="modal-backdrop" id="calc-modal" onclick="if(event.target===this) closeMiniCalc()">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3>🖩 Calculatrice IFT</h3>
+      <button class="btn-secondary" onclick="closeMiniCalc()">✖</button>
+    </div>
+    <input type="text" id="calc-display" readonly value="0" style="text-align:right; font-size:1.5rem; font-weight:800; margin-bottom:12px;">
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;">
+      <button class="btn-secondary" onclick="calcKey('7')">7</button>
+      <button class="btn-secondary" onclick="calcKey('8')">8</button>
+      <button class="btn-secondary" onclick="calcKey('9')">9</button>
+      <button class="btn-secondary" onclick="calcKey('/')">÷</button>
+      <button class="btn-secondary" onclick="calcKey('4')">4</button>
+      <button class="btn-secondary" onclick="calcKey('5')">5</button>
+      <button class="btn-secondary" onclick="calcKey('6')">6</button>
+      <button class="btn-secondary" onclick="calcKey('*')">×</button>
+      <button class="btn-secondary" onclick="calcKey('1')">1</button>
+      <button class="btn-secondary" onclick="calcKey('2')">2</button>
+      <button class="btn-secondary" onclick="calcKey('3')">3</button>
+      <button class="btn-secondary" onclick="calcKey('-')">−</button>
+      <button class="btn-secondary" onclick="calcKey('0')">0</button>
+      <button class="btn-secondary" onclick="calcKey('.')">.</button>
+      <button class="btn-secondary" onclick="calcKey('C')">C</button>
+      <button class="btn-secondary" onclick="calcKey('+')">+</button>
+      <button class="btn-primary" style="grid-column:1/-1; justify-content:center;" onclick="calcKey('=')">= Calculer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const IS_PROF_MODE = false;
+
+const STATE = {
+  score: 0,
+  unlocked: {
+    tab1: IS_PROF_MODE,
+    tab2: IS_PROF_MODE,
+    tab3: IS_PROF_MODE,
+    tab4: IS_PROF_MODE,
+    tab8: IS_PROF_MODE
+  },
+  completed: {},
+  auditSolved: [false, false, false, false, false, false],
+  sound: true,
+  darkMode: false,
+  seconds: 0
+};
+
+/* ---------- WEB AUDIO API ---------- */
+let audioCtx = null;
+function playTone(type) {
+  if (!STATE.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (type === 'click') {
+      osc.frequency.setValueAtTime(520, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now); osc.stop(now + 0.08);
+    } else if (type === 'success') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.1);
+      osc.frequency.setValueAtTime(783.99, now + 0.2);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.start(now); osc.stop(now + 0.45);
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.setValueAtTime(150, now + 0.14);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.start(now); osc.stop(now + 0.3);
+    }
+  } catch (e) {}
+}
+
+function toggleSound() {
+  STATE.sound = !STATE.sound;
+  document.getElementById('btn-sound').textContent = STATE.sound ? '🔊 Son ON' : '🔇 Son OFF';
+  if (STATE.sound) playTone('click');
+}
+
+function toggleTheme() {
+  STATE.darkMode = !STATE.darkMode;
+  document.body.classList.toggle('dark-mode', STATE.darkMode);
+  document.getElementById('btn-theme').textContent = STATE.darkMode ? '☀️ Mode clair' : '🌙 Mode sombre';
+  playTone('click');
+  saveLocal();
+}
+
+/* ---------- INIT ---------- */
+window.addEventListener('DOMContentLoaded', () => {
+  const titleEl = document.getElementById('animated-title');
+  const text = titleEl.textContent;
+  titleEl.textContent = '';
+  [...text].forEach((ch, idx) => {
+    const sp = document.createElement('span');
+    sp.textContent = ch === ' ' ? '\u00A0' : ch;
+    sp.style.animationDelay = (idx * 0.06) + 's';
+    titleEl.appendChild(sp);
+  });
+
+  loadLocal();
+  applyLocks();
+  renderDocQCM();
+  generateRandomProblem();
+  loadQuizBatch();
+  updateDashboard();
+  document.getElementById('cert-date').textContent = 'Délivré le ' + new Date().toLocaleDateString('fr-FR');
+
+  setInterval(() => {
+    STATE.seconds++;
+    const m = String(Math.floor(STATE.seconds / 60)).padStart(2, '0');
+    const s = String(STATE.seconds % 60).padStart(2, '0');
+    const el = document.getElementById('kpi-time');
+    if (el) el.textContent = `${m}:${s}`;
+  }, 1000);
+});
+
+function startApp() {
+  playTone('success');
+  document.getElementById('splash-screen').classList.add('hidden');
+  sayBot("Bienvenue dans l'Observatoire IFT ! Explore les onglets et bons calculs.");
+}
+
+function switchTab(tabId) {
+  playTone('click');
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+  updateDashboard();
+}
+
+function revealProfCode(tabId, code) {
+  const box = document.getElementById('prof-code-display-' + tabId);
+  if (box) {
+    box.innerHTML = `Code d'accès : <span class="code-chip">${code}</span> <button class="btn-primary" style="padding:6px 14px; font-size:0.82rem;" onclick="unlockTab('${tabId}','${code}')">Déverrouiller cet onglet</button>`;
+    playTone('click');
+  }
+}
+
+function unlockTab(tabId, expectedPwd) {
+  const inputEl = document.getElementById('pwd-' + tabId);
+  const val = (IS_PROF_MODE ? expectedPwd : (inputEl ? inputEl.value : '')).trim().toUpperCase();
+  if (val === expectedPwd) {
+    STATE.unlocked[tabId] = true;
+    playTone('success');
+    launchConfetti();
+    applyLocks();
+    saveLocal();
+    sayBot("Onglet déverrouillé ! À toi de jouer.");
+  } else {
+    playTone('error');
+    const box = document.getElementById('lock-' + tabId);
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    sayBot("Mot de passe incorrect. Vérifie auprès de ton enseignant !");
+  }
+}
+
+function unlockAllTabsForProjection() {
+  Object.keys(STATE.unlocked).forEach(k => STATE.unlocked[k] = true);
+  applyLocks();
+  playTone('success');
+  sayBot("Tous les onglets sont déverrouillés pour la projection !");
+}
+
+function applyLocks() {
+  ['tab1', 'tab2', 'tab3', 'tab4', 'tab8'].forEach(t => {
+    const isOpen = STATE.unlocked[t];
+    const lockDiv = document.getElementById('lock-' + t);
+    const contentDiv = document.getElementById('content-' + t);
+    const icon = document.getElementById('lock-icon-' + t);
+    if (lockDiv && contentDiv) {
+      lockDiv.style.display = isOpen ? 'none' : 'block';
+      contentDiv.style.display = isOpen ? 'block' : 'none';
+    }
+    if (icon) icon.textContent = isOpen ? '🔓' : '🔒';
+  });
+}
+
+/* ---------- ONGLET 1 : SCENE & TIMELINE ---------- */
+const SCENE_DATA = {
+  parcelle: {
+    title: "🌾 La parcelle de blé tendre (18 ha)",
+    text: "L'IFT se calcule à l'échelle de la parcelle culturale pour une campagne donnée (du semis à la récolte). Chaque passage d'herbicide, fongicide, insecticide ou régulateur de croissance s'additionne pour former l'IFT total de la parcelle.",
+    metrics: "Exemple blé tendre : IFT Herbicide (0,8) + IFT Fongicide (1,1) + IFT Régulateur (0,6) = IFT Total de 2,5."
+  },
+  pulverisateur: {
+    title: "🚜 Passage du pulvérisateur : réglage de la dose et réduction de dérive",
+    text: "Lors du passage, le volume de bouillie (ex. 150 L/ha) transporte la matière active. Grâce à la coupure de tronçons par GPS, aux buses anti-dérive (buses à injection d'air) et aux OAD (Outils d'Aide à la Décision), l'agriculteur ajuste la dose appliquée en dessous de la dose homologuée, réduisant directement l'IFT.",
+    metrics: "Impact direct : Passer de 1,0 L/ha à 0,7 L/ha grâce à un OAD réduit l'IFT du passage de 1,0 à 0,7 (-30 %)."
+  },
+  agriculteur: {
+    title: "👨‍🌾 Le chef d'exploitation : décision stratégique et traçabilité",
+    text: "Avant de déclencher un traitement, l'agriculteur observe ses parcelles (seuil de nuisibilité), vérifie la météo et enregistre chaque intervention dans son registre phytosanitaire. Ce registre permet d'éditer le bilan IFT annuel.",
+    metrics: "Obligation réglementaire : Enregistrement rapide et conservation 5 ans dans le registre phytosanitaire."
+  },
+  eau: {
+    title: "💧 Cours d'eau, ZNT et bande enherbée",
+    text: "Pour éviter le transfert des molécules phytosanitaires par ruissellement ou dérive aérienne vers les eaux de surface, une Zone Non Traitée (ZNT) et une bande enherbée protègent les milieux aquatiques.",
+    metrics: "Enjeu territorial : Réduire l'IFT sur un bassin versant protège durablement la qualité de l'eau."
+  }
+};
+
+function inspectScene(key) {
+  playTone('click');
+  const d = SCENE_DATA[key];
+  document.getElementById('scene-detail-title').textContent = d.title;
+  document.getElementById('scene-detail-text').textContent = d.text;
+  document.getElementById('scene-detail-metrics').textContent = d.metrics;
+  addScore('scene_' + key, 5, 'Exploration terrain');
+}
+
+const TL_TEXTS = [
+  "2007 (Grenelle) : Création d'un indicateur commun (IFT) permettant de comparer les pratiques quelle que soit la dose homologuée.",
+  "2008 (Ecophyto I) : Création des réseaux de fermes pilotes DEPHY et du Bulletin de Santé du Végétal (BSV).",
+  "2016 (Ecophyto II / II+) : Introduction des CEPP et montée en puissance de la certification Haute Valeur Environnementale (HVE).",
+  "2024–2030 (Ecophyto 2030) : Réduction de 50 % des usages et des risques, essor du biocontrôle et des OAD."
+];
+function showTimelineInfo(idx) {
+  playTone('click');
+  document.getElementById('tl-detail').textContent = "📌 " + TL_TEXTS[idx];
+  addScore('tl_' + idx, 5, 'Frise Ecophyto');
+}
+
+/* ---------- ONGLET 2 : DOSSIER DOCUMENTAIRE ---------- */
+function switchDocTab(docId) {
+  playTone('click');
+  document.querySelectorAll('.doc-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.doc-subtab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(docId).classList.add('active');
+  document.querySelector(`.doc-subtab-btn[data-doc="${docId}"]`).classList.add('active');
+}
+
+const DOC_QCMS = [
+  {
+    q: "Q1. Que représente précisément l'IFT d'une parcelle ?",
+    opts: [
+      "Le volume total d'eau pulvérisé en litres par hectare",
+      "Le nombre de doses de référence homologuées appliquées sur la parcelle pendant la campagne",
+      "Le coût financier en euros des produits phytosanitaires utilisés"
+    ],
+    ans: 1
+  },
+  {
+    q: "Q2. Pourquoi les politiques publiques (Ecophyto, HVE) cherchent-elles à réduire l'IFT ?",
+    opts: [
+      "Pour préserver la qualité de l'eau, la biodiversité, la santé des applicateurs et limiter les résistances",
+      "Uniquement pour augmenter le poids des grains récoltés",
+      "Pour supprimer totalement le travail du sol sur toutes les fermes"
+    ],
+    ans: 0
+  },
+  {
+    q: "Q3. Une baisse de l'IFT entraîne-t-elle obligatoirement une baisse de revenu pour l'agriculteur ?",
+    opts: [
+      "Oui, systématiquement dès que l'on baisse les doses",
+      "Non, les travaux de l'INRAE (DEPHY) montrent que la baisse des charges d'intrants et les leviers agronomiques maintiennent la marge"
+    ],
+    ans: 1
+  }
+];
+const userDocChoices = {};
+
+function renderDocQCM() {
+  const container = document.getElementById('doc-qcm-list');
+  container.innerHTML = DOC_QCMS.map((item, idx) => `
+    <div style="margin-top:14px;">
+      <strong>${item.q}</strong>
+      ${item.opts.map((o, oIdx) => `
+        <button class="qcm-opt" id="docqcm-${idx}-${oIdx}" onclick="selectDocOpt(${idx}, ${oIdx})">${o}</button>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function selectDocOpt(qIdx, oIdx) {
+  playTone('click');
+  userDocChoices[qIdx] = oIdx;
+  DOC_QCMS[qIdx].opts.forEach((_, i) => {
+    document.getElementById(`docqcm-${qIdx}-${i}`).classList.toggle('selected', i === oIdx);
+  });
+}
+
+function checkDocQCM() {
+  if (Object.keys(userDocChoices).length < DOC_QCMS.length) {
+    playTone('error');
+    sayBot("Réponds aux 3 questions du QCM avant de valider !");
+    return;
+  }
+  let good = 0;
+  DOC_QCMS.forEach((item, idx) => {
+    item.opts.forEach((_, i) => {
+      const btn = document.getElementById(`docqcm-${idx}-${i}`);
+      btn.classList.remove('selected', 'correct', 'wrong');
+      if (i === item.ans) btn.classList.add('correct');
+      else if (userDocChoices[idx] === i) btn.classList.add('wrong');
+    });
+    if (userDocChoices[idx] === item.ans) good++;
+  });
+  const fb = document.getElementById('doc-qcm-feedback');
+  if (good === DOC_QCMS.length) {
+    playTone('success'); launchConfetti();
+    fb.innerHTML = `<div style="padding:12px; border-radius:12px; background:rgba(82,183,136,0.25); font-weight:700;">🌟 Parfait ! 3/3 bonnes réponses sur l'analyse documentaire (+20 pts).</div>`;
+    addScore('doc_qcm_all', 20, 'QCM Documentaire');
+  } else {
+    playTone('error');
+    fb.innerHTML = `<div style="padding:12px; border-radius:12px; background:rgba(247,127,0,0.2); font-weight:700;">Tu as obtenu ${good}/3. Observe les réponses surlignées en vert !</div>`;
+  }
+}
+
+/* ---------- ONGLET 3 : SIMULATEUR IFT ---------- */
+function syncSim(src) {
+  let app = parseFloat(document.getElementById(src === 'rng' ? 'rng-dose-app' : 'num-dose-app').value) || 0;
+  let ref = parseFloat(document.getElementById(src === 'rng' ? 'rng-dose-ref' : 'num-dose-ref').value) || 1;
+  if (ref <= 0) ref = 0.1;
+  document.getElementById('rng-dose-app').value = Math.min(3, app);
+  document.getElementById('num-dose-app').value = app;
+  document.getElementById('rng-dose-ref').value = Math.min(3, ref);
+  document.getElementById('num-dose-ref').value = ref;
+  document.getElementById('lbl-dose-app').textContent = app.toFixed(2);
+  document.getElementById('lbl-dose-ref').textContent = ref.toFixed(2);
+
+  const ift = app / ref;
+  document.getElementById('gauge-val').textContent = ift.toFixed(2).replace('.', ',');
+
+  const circle = document.getElementById('gauge-circle');
+  const maxDash = 502.6;
+  const ratio = Math.min(ift / 2, 1);
+  circle.setAttribute('stroke-dashoffset', maxDash * (1 - ratio));
+
+  const status = document.getElementById('gauge-status');
+  if (ift < 0.999) {
+    circle.setAttribute('stroke', '#52B788');
+    status.style.background = 'rgba(82,183,136,0.22)';
+    status.style.color = '#1B4332';
+    status.textContent = '🟢 IFT < 1 : Dose réduite / modulée';
+  } else if (Math.abs(ift - 1) <= 0.001) {
+    circle.setAttribute('stroke', '#F77F00');
+    status.style.background = 'rgba(247,127,0,0.22)';
+    status.style.color = '#9C4200';
+    status.textContent = '🟠 IFT = 1 : Pleine dose homologuée';
+  } else {
+    circle.setAttribute('stroke', '#D62828');
+    status.style.background = 'rgba(214,40,40,0.22)';
+    status.style.color = '#9B111E';
+    status.textContent = '🔴 IFT > 1 : Dose supérieure à la référence';
+  }
+  addScore('sim_used', 10, 'Simulateur IFT');
+}
+
+function presetSim(app, ref) {
+  playTone('click');
+  document.getElementById('num-dose-app').value = app;
+  document.getElementById('num-dose-ref').value = ref;
+  syncSim('num');
+}
+
+/* ---------- ONGLET 4 : ATELIER CAS PRATIQUES ---------- */
+function checkPracticeEx(num, expected) {
+  const raw = document.getElementById('ans-ex-' + num).value.replace(',', '.');
+  const val = parseFloat(raw);
+  const fb = document.getElementById('fb-ex-' + num);
+  const card = document.getElementById('ex-card-' + num);
+
+  if (!isNaN(val) && Math.abs(val - expected) < 0.015) {
+    playTone('success');
+    launchConfetti();
+    fb.innerHTML = `<span style="color:#2D6A4F;">⭐⭐⭐ Exact ! IFT = ${expected.toFixed(2).replace('.', ',')} (+15 pts)</span>`;
+    addScore('prac_ex_' + num, 15, 'Calcul IFT');
+  } else {
+    playTone('error');
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    fb.innerHTML = `<span style="color:var(--orange-warn);">💡 Pas encore ! Applique : Dose appliquée ÷ Dose homologuée.</span>`;
+  }
+}
+
+let currentRandomAns = 0;
+function generateRandomProblem() {
+  const crops = ['Blé tendre', 'Colza d\'hiver', 'Orge de printemps', 'Maïs grain', 'Pois protéagineux'];
+  const types = ['Herbicide', 'Fongicide', 'Insecticide', 'Limiteur de croissance'];
+  const crop = crops[Math.floor(Math.random() * crops.length)];
+  const type = types[Math.floor(Math.random() * types.length)];
+  const ref = [0.8, 1.0, 1.2, 1.5, 2.0][Math.floor(Math.random() * 5)];
+  const factor = [0.5, 0.6, 0.75, 0.8, 1.0][Math.floor(Math.random() * 5)];
+  const app = +(ref * factor).toFixed(2);
+  currentRandomAns = +(app / ref).toFixed(2);
+
+  document.getElementById('random-prob-box').innerHTML = `
+    <p><strong>Cas aléatoire :</strong> Culture de <strong>${crop}</strong> • Traitement : <strong>${type}</strong>.<br>
+    Dose appliquée : <strong>${app.toString().replace('.', ',')} L/ha</strong> | Dose homologuée : <strong>${ref.toString().replace('.', ',')} L/ha</strong>.</p>
+    <div style="display:flex; gap:10px; margin-top:10px; max-width:380px;">
+      <input type="number" step="0.01" id="rand-ans-input" placeholder="Calculer l'IFT...">
+      <button class="btn-primary" onclick="checkRandomProb()">Valider</button>
+    </div>
+    <div id="rand-prob-fb" style="margin-top:8px; font-weight:700;"></div>
+  `;
+}
+
+function checkRandomProb() {
+  const val = parseFloat((document.getElementById('rand-ans-input').value || '').replace(',', '.'));
+  const fb = document.getElementById('rand-prob-fb');
+  if (!isNaN(val) && Math.abs(val - currentRandomAns) < 0.015) {
+    playTone('success'); launchConfetti();
+    fb.innerHTML = `<span style="color:#2D6A4F;">🎉 Bravo ! IFT = ${currentRandomAns.toFixed(2).replace('.', ',')} (+10 pts)</span>`;
+    addScore('rand_' + Date.now(), 10, 'Entraînement aléatoire');
+  } else {
+    playTone('error');
+    fb.innerHTML = `<span style="color:var(--orange-warn);">Essaie encore : divise la dose appliquée par la dose homologuée.</span>`;
+  }
+}
+
+/* ---------- ONGLET 5 : ESCAPE GAME MISSION HVE ---------- */
+const AUDIT_ENIGMAS = [
+  {
+    title: "1. Audit du Local Phytosanitaire",
+    desc: "Tu inspectes le local phyto de l'EARL. Tu relèves une aération adaptée, une rétention étanche, mais un produit CMR est posé sans séparation dédiée.",
+    q: "Quelle mesure corrective préconises-tu pour l'audit HVE ?",
+    opts: [
+      "Ranger les produits CMR dans une zone ou armoire dédiée séparée et sécurisée",
+      "Stocker les bidons directement sur la terre battue",
+      "Supprimer la serrure du local"
+    ],
+    ans: 0, pts: 16
+  },
+  {
+    title: "2. Audit du Pulvérisateur & Fonds de Cuve",
+    desc: "Le pulvérisateur de 24 m dispose de buses anti-dérive et d'un contrôle technique valide. Il reste 40 L de fond de cuve en fin de chantier.",
+    q: "Quelle est la bonne pratique en fin de traitement ?",
+    opts: [
+      "Vidanger dans le fossé voisin",
+      "Diluer le fond de cuve et l'épandre sur la parcelle déjà traitée dans le respect de la dose maximale autorisée",
+      "Rincer à grande eau sur la cour non étanche"
+    ],
+    ans: 1, pts: 16
+  },
+  {
+    title: "3. Audit du Registre Phytosanitaire & PPNU",
+    desc: "Tu repères deux bidons d'un produit retiré de la vente l'an dernier (PPNU : Produit Phytopharmaceutique Non Utilisable).",
+    q: "Comment traiter ces PPNU et le registre ?",
+    opts: [
+      "Appliquer le produit à demi-dose",
+      "Isoler les PPNU pour la collecte ADIVALOR et conserver le registre 5 ans",
+      "Brûler les emballages"
+    ],
+    ans: 1, pts: 16
+  },
+  {
+    title: "4. Station Météo & Outil d'Aide à la Décision (OAD)",
+    desc: "Vent mesuré : 26 km/h • Hygrométrie : 45 % • Température : 27 °C en début d'après-midi.",
+    q: "Quelle décision conseilles-tu ?",
+    opts: [
+      "Traiter immédiatement à forte pression",
+      "Attendre des conditions favorables (vent ≤ 19 km/h, hygrométrie > 60 %) pour limiter la dérive et l'évaporation",
+      "Doubler la dose"
+    ],
+    ans: 1, pts: 16
+  },
+  {
+    title: "5. Calcul d'audit sur la Parcelle N°4 (Blé tendre)",
+    desc: "Herbicide : 0,7 L/ha (réf. 1,0) • Fongicide : 0,6 L/ha (réf. 1,0) • Limiteur de croissance : 0,75 L/ha (réf. 1,5). Référence régionale HVE : 2,60.",
+    q: "Quel est l'IFT total de la parcelle N°4 ?",
+    opts: [
+      "IFT = 2,05 → Non conforme",
+      "IFT = 1,80 → Conforme (< 2,60)",
+      "IFT = 2,85 → Non conforme"
+    ],
+    ans: 1, pts: 20
+  },
+  {
+    title: "6. Haies, ZNT et Infrastructures Agroécologiques (IAE)",
+    desc: "Une bande enherbée de 6 m borde le ruisseau et l'exploitation compte 11 % d'IAE (haies, bosquets, jachères).",
+    q: "Quel est l'intérêt de ces aménagements ?",
+    opts: [
+      "Protéger l'eau (ZNT), favoriser les auxiliaires et valider le seuil d'IAE",
+      "Augmenter la dose homologuée",
+      "Remplacer le registre phyto"
+    ],
+    ans: 0, pts: 16
+  }
+];
+
+function openAuditEnigma(idx) {
+  playTone('click');
+  const e = AUDIT_ENIGMAS[idx];
+  document.getElementById('audit-enigma-panel').innerHTML = `
+    <span style="background:var(--blue-agri); color:#fff; padding:4px 12px; border-radius:99px; font-size:0.8rem; font-weight:800;">Étape d'audit ${idx + 1} / 6</span>
+    <h3 style="margin:10px 0; color:var(--green-dark);">${e.title}</h3>
+    <p style="margin-bottom:12px;">${e.desc}</p>
+    <p style="font-weight:800; margin-bottom:10px;">❓ ${e.q}</p>
+    ${e.opts.map((o, oIdx) => `<button class="qcm-opt" onclick="solveAuditEnigma(${idx}, ${oIdx})">${o}</button>`).join('')}
+    <div id="audit-step-fb" style="margin-top:10px; font-weight:700;"></div>
+  `;
+}
+
+function solveAuditEnigma(idx, choice) {
+  const e = AUDIT_ENIGMAS[idx];
+  const fb = document.getElementById('audit-step-fb');
+  if (choice === e.ans) {
+    playTone('success');
+    if (!STATE.auditSolved[idx]) {
+      STATE.auditSolved[idx] = true;
+      addScore('audit_' + idx, e.pts, 'Audit HVE');
+    }
+    const solvedCount = STATE.auditSolved.filter(Boolean).length;
+    const egScore = AUDIT_ENIGMAS.reduce((acc, item, i) => acc + (STATE.auditSolved[i] ? item.pts : 0), 0);
+    document.getElementById('eg-score').textContent = egScore;
+    document.getElementById('eg-found').textContent = solvedCount;
+    fb.innerHTML = `<span style="color:#2D6A4F;">✅ Point d'audit validé ! (+${e.pts} pts HVE)</span>`;
+    if (solvedCount === 6) {
+      launchConfetti();
+      const v = document.getElementById('audit-final-verdict');
+      v.style.display = 'block';
+      v.innerHTML = `<h3>🏆 AUDIT HVE COMPLET — SCORE ${egScore} / 100 PTS !</h3><p>Toutes les étapes de l'EARL des Trois Chênes sont validées.</p>`;
+    }
+  } else {
+    playTone('error');
+    fb.innerHTML = `<span style="color:var(--orange-warn);">⚠️ Réponse à revoir selon les règles HVE et la réglementation.</span>`;
+  }
+}
+
+/* ---------- ONGLET 6 : 30 QUESTIONS ---------- */
+const QUIZ_30 = [
+  { q: "Que signifie le sigle IFT ?", opts: ["Indice de Fréquence de Traitement", "Indicateur Financier Territorial", "Indice de Fertilité des Terres"], a: 0 },
+  { q: "Quelle est la formule de calcul de l'IFT d'un traitement ?", opts: ["Dose appliquée ÷ Dose de référence", "Dose de référence ÷ Dose appliquée", "Dose appliquée × Surface"], a: 0 },
+  { q: "Un agriculteur applique 0,5 L/ha d'un produit homologué à 1,0 L/ha. Quel est l'IFT ?", opts: ["0,50", "2,00", "1,50"], a: 0 },
+  { q: "Un agriculteur applique 1,2 L/ha d'un produit homologué à 1,2 L/ha. Quel est l'IFT ?", opts: ["1,00", "1,20", "0,50"], a: 0 },
+  { q: "Comment calcule-t-on l'IFT total d'une parcelle sur une campagne ?", opts: ["En additionnant les IFT de chaque traitement réalisé", "En faisant la moyenne des doses", "En ne comptant que les herbicides"], a: 0 },
+  { q: "Les régulateurs de croissance (limiteurs de verse) sont-ils intégrés dans l'IFT ?", opts: ["Oui, dans l'IFT Hors-Herbicides", "Non, jamais", "Uniquement en agriculture biologique"], a: 0 },
+  { q: "Comment sont suivis les produits de biocontrôle ?", opts: ["Dans un IFT Biocontrôle calculé séparément de l'IFT chimique", "Ils ont un IFT automatique de 5", "Ils sont interdits par Ecophyto"], a: 0 },
+  { q: "Quel est l'objectif principal du plan Ecophyto 2030 ?", opts: ["Réduire de 50 % l'usage et les risques des produits phytosanitaires", "Doubler les doses homologuées", "Supprimer les rotations culturales"], a: 0 },
+  { q: "Que signifie ZNT ?", opts: ["Zone Non Traitée", "Zone Naturelle Technique", "Zone Nationale de Tri"], a: 0 },
+  { q: "Quel réseau regroupe des agriculteurs engagés dans la réduction des phytosanitaires ?", opts: ["Le réseau DEPHY Ferme", "Le réseau RICA uniquement", "Le réseau CADASTRE"], a: 0 },
+  { q: "Que signifie HVE ?", opts: ["Haute Valeur Environnementale", "Hygiène Végétale Européenne", "Herbicide à Valeur Économique"], a: 0 },
+  { q: "Quel levier agronomique permet de réduire fortement l'IFT Herbicide ?", opts: ["Allonger et diversifier la rotation des cultures", "Faire une monoculture de blé", "Semer plus tôt à forte densité"], a: 0 },
+  { q: "Quel outil aide à déclencher un fongicide uniquement quand le risque climatique est avéré ?", opts: ["Un OAD (Outil d'Aide à la Décision) couplé au BSV", "Un épandeur centrifuge", "Une charrue réversible"], a: 0 },
+  { q: "Que signifie BSV ?", opts: ["Bulletin de Santé du Végétal", "Bilan Sol et Végétation", "Base Statistique Viticole"], a: 0 },
+  { q: "Quelle est la vitesse maximale du vent autorisée pour pulvériser (Beaufort 3) ?", opts: ["19 km/h", "45 km/h", "70 km/h"], a: 0 },
+  { q: "Combien d'années doit-on conserver le registre phytosanitaire ?", opts: ["5 ans", "6 mois", "1 an"], a: 0 },
+  { q: "Que signifie PPNU ?", opts: ["Produit Phytopharmaceutique Non Utilisable", "Plan de Protection Nationale Urbaine", "Pulvérisation Par Buses Universelles"], a: 0 },
+  { q: "Quelle filière collecte les PPNU et emballages vides en France ?", opts: ["ADIVALOR", "SAFER", "MSA"], a: 0 },
+  { q: "L'IFT possède-t-il une unité ?", opts: ["Non, c'est un indice sans unité", "Oui, en litres par hectare", "Oui, en euros"], a: 0 },
+  { q: "Traitement localisé sur 50 % de la parcelle à pleine dose : quel IFT parcelle ?", opts: ["0,50", "1,00", "2,00"], a: 0 },
+  { q: "Quel équipement évite les recouvrements en pointe de parcelle ?", opts: ["La coupure de tronçons par GPS", "Le relevage avant", "Le gyrobroyage"], a: 0 },
+  { q: "Quel type de buse limite la dérive ?", opts: ["Buse à injection d'air (anti-dérive)", "Buse à miroir haute pression", "Lance d'arrosage"], a: 0 },
+  { q: "Quelle pratique mécanique remplace un herbicide sur maïs ou tournesol ?", opts: ["Le binage inter-rang", "Le sous-solage profond", "Le roulage après récolte"], a: 0 },
+  { q: "Quel certificat est obligatoire pour appliquer des phytosanitaires professionnels ?", opts: ["Le Certiphyto", "Le CACES", "Le permis BE"], a: 0 },
+  { q: "Que mesure l'IFT de référence régional ?", opts: ["L'IFT moyen observé sur une culture donnée dans un territoire", "La dose maximale légale", "Le prix moyen des fongicides"], a: 0 },
+  { q: "Une variété résistante à la septoriose réduit surtout :", opts: ["L'IFT Fongicide", "L'IFT Insecticide", "L'IFT Anti-limaces"], a: 0 },
+  { q: "En HVE Niveau 3, l'IFT de l'exploitation est comparé à :", opts: ["L'IFT de référence régional (ou part de biocontrôle)", "Zéro obligatoire", "La moyenne européenne"], a: 0 },
+  { q: "Quel effet a une baisse maîtrisée de l'IFT sur la marge ?", opts: ["Elle diminue les charges opérationnelles et préserve la marge", "Elle supprime la marge", "Elle augmente la dose réf."], a: 0 },
+  { q: "Quel organisme publie les statistiques nationales IFT ?", opts: ["Agreste (Ministère de l'Agriculture)", "L'INSEE", "Météo-France"], a: 0 },
+  { q: "Pourquoi alterner les modes d'action ?", opts: ["Pour limiter l'apparition de résistances", "Pour user les buses", "Pour augmenter l'IFT"], a: 0 }
+];
+
+function loadQuizBatch() {
+  playTone('click');
+  const shuffled = [...QUIZ_30].sort(() => Math.random() - 0.5).slice(0, 5);
+  document.getElementById('quiz-30-container').innerHTML = shuffled.map((item, idx) => `
+    <div class="card" style="margin-bottom:14px;">
+      <strong>Question ${idx + 1}/5 : ${item.q}</strong>
+      <div style="margin-top:8px;">
+        ${item.opts.map((o, oIdx) => `<button class="qcm-opt" onclick="answerQuiz30(this, ${oIdx === item.a})">${o}</button>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function answerQuiz30(btn, isCorrect) {
+  const parent = btn.parentElement;
+  if (parent.dataset.answered) return;
+  parent.dataset.answered = '1';
+  if (isCorrect) { btn.classList.add('correct'); playTone('success'); addScore('q30_' + Date.now(), 8, 'Quiz CGEA'); }
+  else { btn.classList.add('wrong'); playTone('error'); }
+}
+
+/* ---------- DASHBOARD & CERTIFICATE ---------- */
+function addScore(key, pts, category) {
+  if (STATE.completed[key]) return;
+  STATE.completed[key] = category;
+  STATE.score += pts;
+  updateDashboard();
+  saveLocal();
+}
+
+function getLevelName(score) {
+  if (score >= 220) return "Ambassadeur Ecophyto 🏆";
+  if (score >= 140) return "Expert IFT 🥇";
+  if (score >= 60) return "Conseiller Phyto 🥈";
+  return "Apprenti Technicien 🥉";
+}
+
+function updateDashboard() {
+  const count = Object.keys(STATE.completed).length;
+  const pct = Math.min(100, Math.round((count / 22) * 100));
+  const lvl = getLevelName(STATE.score);
+
+  document.getElementById('hdr-score').textContent = STATE.score;
+  document.getElementById('hdr-level').textContent = lvl;
+  document.getElementById('hdr-progress-bar').style.width = pct + '%';
+  document.getElementById('hdr-progress-txt').textContent = pct + '%';
+
+  document.getElementById('kpi-score').textContent = STATE.score + ' pts';
+  document.getElementById('kpi-prog').textContent = pct + ' %';
+  document.getElementById('kpi-ex').textContent = count;
+  document.getElementById('cert-score').textContent = STATE.score;
+  document.getElementById('cert-level').textContent = lvl;
+
+  const badges = [
+    { icon: '🥉', name: 'Apprenti Technicien', req: 0 },
+    { icon: '🥈', name: 'Conseiller Phyto', req: 60 },
+    { icon: '🥇', name: 'Expert IFT', req: 140 },
+    { icon: '🏆', name: 'Ambassadeur Ecophyto', req: 220 }
+  ];
+  document.getElementById('badges-grid').innerHTML = badges.map(b => {
+    const unlocked = STATE.score >= b.req;
+    return `
+      <div style="padding:16px; border-radius:16px; text-align:center; background:var(--bg-subtle); opacity:${unlocked ? 1 : 0.45}; border:${unlocked ? '2px solid var(--green-light)' : '1px solid var(--border-glass)'};">
+        <div style="font-size:2.4rem;">${b.icon}</div>
+        <strong>${b.name}</strong>
+        <div style="font-size:0.8rem; color:var(--text-muted);">${unlocked ? 'Débloqué !' : 'Requis : ' + b.req + ' pts'}</div>
+      </div>
+    `;
+  }).join('');
+
+  const skills = [
+    { label: 'Compréhension Ecophyto & Terrain', val: Math.min(100, count * 12) },
+    { label: 'Analyse Documentaire CGEA', val: Math.min(100, Object.values(STATE.completed).filter(v => v.includes('Documentaire') || v.includes('documentaire')).length * 25) },
+    { label: 'Calculs IFT & Biocontrôle', val: Math.min(100, Object.values(STATE.completed).filter(v => v.includes('Calcul') || v.includes('Simulateur')).length * 18) },
+    { label: 'Audit Agroécologique HVE', val: Math.min(100, STATE.auditSolved.filter(Boolean).length * 17) }
+  ];
+  document.getElementById('skills-bars').innerHTML = skills.map(s => `
+    <div style="margin:12px 0;">
+      <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem;"><span>${s.label}</span><span>${s.val}%</span></div>
+      <div style="height:12px; background:var(--bg-subtle); border-radius:99px; overflow:hidden; margin-top:4px;">
+        <div style="height:100%; width:${s.val}%; background:linear-gradient(90deg, #52B788, #219EBC); transition:width 0.5s ease;"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function celebrateCert() {
+  playTone('success');
+  launchConfetti();
+  setTimeout(() => window.print(), 450);
+}
+
+/* ---------- MINI CALCULATOR ---------- */
+let calcExpr = '';
+function openMiniCalc() { playTone('click'); document.getElementById('calc-modal').classList.add('open'); }
+function closeMiniCalc() { playTone('click'); document.getElementById('calc-modal').classList.remove('open'); }
+function calcKey(k) {
+  playTone('click');
+  const disp = document.getElementById('calc-display');
+  if (k === 'C') { calcExpr = ''; disp.value = '0'; return; }
+  if (k === '=') {
+    try {
+      const res = Function('"use strict";return (' + calcExpr + ')')();
+      calcExpr = String(Number(res.toFixed(4)));
+      disp.value = calcExpr;
+    } catch (e) { disp.value = 'Erreur'; calcExpr = ''; }
+    return;
+  }
+  calcExpr += k;
+  disp.value = calcExpr;
+}
+
+/* ---------- PHYTOBOT ---------- */
+const BOT_TIPS = [
+  "Rappel : IFT = Dose appliquée ÷ Dose de référence homologuée !",
+  "Consulte https://ephy.anses.fr/ pour vérifier les doses homologuées !",
+  "Un produit de biocontrôle a son propre IFT, distinct de l'IFT chimique.",
+  "Les régulateurs de croissance comptent dans l'IFT Hors-Herbicides."
+];
+let tipIdx = 0;
+function sayBot(msg) { document.getElementById('phytobot-msg').textContent = msg; }
+function botTip() { playTone('click'); sayBot("💡 " + BOT_TIPS[tipIdx % BOT_TIPS.length]); tipIdx++; }
+
+/* ---------- CONFETTI ---------- */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const colors = ['#52B788', '#219EBC', '#FFB703', '#F77F00', '#D62828'];
+  const pieces = Array.from({ length: 75 }, () => ({
+    x: Math.random() * canvas.width, y: -20 - Math.random() * 120,
+    w: 8 + Math.random() * 6, h: 12 + Math.random() * 8,
+    vy: 3 + Math.random() * 4, vx: -2 + Math.random() * 4,
+    color: colors[Math.floor(Math.random() * colors.length)], rot: Math.random() * 360
+  }));
+  let frame = 0;
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.rot += 5;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 110) requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  tick();
+}
+
+/* ---------- LOCAL STORAGE ---------- */
+const STORAGE_KEY = 'mission_ift_cgea_' + (IS_PROF_MODE ? 'prof_v3' : 'eleve_v3');
+function saveLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      score: STATE.score, unlocked: STATE.unlocked, completed: STATE.completed,
+      auditSolved: STATE.auditSolved, darkMode: STATE.darkMode
+    }));
+  } catch (e) {}
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    STATE.score = saved.score || 0;
+    if (!IS_PROF_MODE && saved.unlocked) STATE.unlocked = saved.unlocked;
+    STATE.completed = saved.completed || {};
+    STATE.auditSolved = saved.auditSolved || [false, false, false, false, false, false];
+    if (saved.darkMode) {
+      STATE.darkMode = true;
+      document.body.classList.add('dark-mode');
+      document.getElementById('btn-theme').textContent = '☀️ Mode clair';
+    }
+  } catch (e) {}
+}
+function resetProgress() { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+</script>
+</body>
+</html>
