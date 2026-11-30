@@ -427,8 +427,8 @@
   <button class="tab-btn" data-tab="tab2" onclick="switchTab('tab2')">2. Dossier d'Enquête (Documents) <span id="lock-icon-tab2">🔒</span></button>
   <button class="tab-btn" data-tab="tab3" onclick="switchTab('tab3')">3. Simulateur & Calculs <span id="lock-icon-tab3">🔒</span></button>
   <button class="tab-btn" data-tab="tab4" onclick="switchTab('tab4')">4. Atelier Cas Pratiques <span id="lock-icon-tab4">🔒</span></button>
-  <button class="tab-btn" data-tab="tab5" onclick="switchTab('tab5')">5. Escape Game : Mission HVE 🕵️</button>
-  <button class="tab-btn" data-tab="tab6" onclick="switchTab('tab6')">6. Quiz CGEA (30 Q.) 🎯</button>
+  <button class="tab-btn" data-tab="tab5" onclick="switchTab('tab5')">5. Escape Game : Mission HVE 🕵️ <span id="lock-icon-tab5">🔒</span></button>
+  <button class="tab-btn" data-tab="tab6" onclick="switchTab('tab6')">6. Quiz CGEA (30 Q.) 🎯 <span id="lock-icon-tab6">🔒</span></button>
   <button class="tab-btn" data-tab="tab7" onclick="switchTab('tab7')">7. Tableau de Bord & Certificat 📊</button>
   <button class="tab-btn" data-tab="tab8" onclick="switchTab('tab8')">8. Espace Enseignant & Sources 🎓 <span id="lock-icon-tab8">🔒</span></button>
 </nav>
@@ -865,6 +865,13 @@
 
   <!-- ==================== ONGLET 5 : ESCAPE GAME MISSION HVE ==================== -->
   <section id="tab5" class="tab-panel">
+    <div id="lock-tab5" class="lock-box">
+      <h2>🔒 Partie 5 verrouillée</h2>
+      <p style="margin:10px 0; color:var(--text-muted)">Demande le code Escape Game à ton enseignant.</p>
+      <input type="text" id="pwd-tab5" class="lock-input" placeholder="Mot de passe" onkeyup="if(event.key==='Enter') unlockTab('tab5','IFT5')">
+      <button class="btn-primary" onclick="unlockTab('tab5','IFT5')">Déverrouiller</button>
+    </div>
+    <div id="content-tab5" style="display:none;">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div>
@@ -924,10 +931,18 @@
 
       <div id="audit-final-verdict" style="display:none; margin-top:20px; padding:22px; border-radius:18px; background:linear-gradient(135deg, #1B4332, #219EBC); color:#fff;"></div>
     </div>
+    </div>
   </section>
 
   <!-- ==================== ONGLET 6 : QUIZ CGEA 30 QUESTIONS ==================== -->
   <section id="tab6" class="tab-panel">
+    <div id="lock-tab6" class="lock-box">
+      <h2>🔒 Partie 6 verrouillée</h2>
+      <p style="margin:10px 0; color:var(--text-muted)">Demande le code du Quiz CGEA à ton enseignant.</p>
+      <input type="text" id="pwd-tab6" class="lock-input" placeholder="Mot de passe" onkeyup="if(event.key==='Enter') unlockTab('tab6','IFT6')">
+      <button class="btn-primary" onclick="unlockTab('tab6','IFT6')">Déverrouiller</button>
+    </div>
+    <div id="content-tab6" style="display:none;">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
@@ -937,6 +952,7 @@
         <button class="btn-primary" onclick="loadQuizBatch()">🔄 Tirer 5 nouvelles questions</button>
       </div>
       <div id="quiz-30-container" style="margin-top:18px;"></div>
+    </div>
     </div>
   </section>
 
@@ -1008,7 +1024,7 @@
           <h2 class="section-title">🎓 Corrigé Détaillé & Fiche Pédagogique Enseignant</h2>
           <button class="btn-primary" onclick="unlockAllTabsForProjection()">🔓 Tout déverrouiller pour projection</button>
         </div>
-        <p class="section-sub">Codes de déverrouillage élèves : Partie 1 = <strong>IFT1</strong> | Partie 2 = <strong>IFT2026</strong> | Partie 3 = <strong>IFT1996</strong> | Partie 4 = <strong>IFT4</strong> | Correction = <strong>PROFIFT</strong>.</p>
+        <p class="section-sub">Codes de déverrouillage élèves : Partie 1 = <strong>IFT1</strong> | Partie 2 = <strong>IFT2026</strong> | Partie 3 = <strong>IFT1996</strong> | Partie 4 = <strong>IFT4</strong> | Escape Game (partie 5) = <strong>IFT5</strong> | Quiz (partie 6) = <strong>IFT6</strong> | Correction = <strong>PROFIFT</strong>.</p>
 
         <div class="grid-2">
           <div style="background:var(--bg-subtle); padding:16px; border-radius:14px;">
@@ -1106,6 +1122,8 @@ const STATE = {
     tab2: IS_PROF_MODE,
     tab3: IS_PROF_MODE,
     tab4: IS_PROF_MODE,
+    tab5: IS_PROF_MODE,
+    tab6: IS_PROF_MODE,
     tab8: IS_PROF_MODE
   },
   completed: {},
@@ -1241,7 +1259,7 @@ function unlockAllTabsForProjection() {
 }
 
 function applyLocks() {
-  ['tab1', 'tab2', 'tab3', 'tab4', 'tab8'].forEach(t => {
+  ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6', 'tab8'].forEach(t => {
     const isOpen = STATE.unlocked[t];
     const lockDiv = document.getElementById('lock-' + t);
     const contentDiv = document.getElementById('content-' + t);
