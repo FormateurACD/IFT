@@ -339,9 +339,12 @@
   }
 
   /* Les animations décoratives ne doivent pas tourner en continu */
-  .spray-cone, .spray-drop, .bot-avatar {
+  .bot-avatar {
     animation: none !important;
   }
+  /* On conserve l'animation pédagogique de pulvérisation. */
+  .spray-cone { animation: sprayPulse 2.4s ease-in-out infinite !important; }
+  .spray-drop { animation: dropFallSmooth 1.4s linear infinite !important; }
 
   @media (max-width: 800px), (pointer: coarse) {
     .splash-bg-svg { opacity: .18; }
