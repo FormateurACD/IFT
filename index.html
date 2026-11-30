@@ -322,6 +322,49 @@
       padding: 40px; border: 12px double #1B4332;
     }
   }
+
+  /* OPTIMISATION FLUIDITÉ : limiter les effets graphiques coûteux */
+  header.app-header,
+  .card,
+  .lock-box,
+  .dossier-body {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .card { transition: box-shadow .15s ease; }
+  .card:hover { transform: none; }
+  .icon-btn, .btn-primary, .btn-secondary,
+  .tab-btn, .doc-subtab-btn, .tl-step, .qcm-opt {
+    transition-duration: .15s;
+  }
+
+  /* Les animations décoratives ne doivent pas tourner en continu */
+  .spray-cone, .spray-drop, .bot-avatar {
+    animation: none !important;
+  }
+
+  @media (max-width: 800px), (pointer: coarse) {
+    .splash-bg-svg { opacity: .18; }
+    header.app-header { background: var(--bg-card-solid); }
+    .card { box-shadow: 0 4px 14px rgba(27,67,50,.06); }
+    .card:hover, .tab-btn:hover, .icon-btn:hover,
+    .btn-primary:hover, .qcm-opt:hover, .tl-step:hover {
+      transform: none;
+      box-shadow: none;
+    }
+    #phytobot-widget { max-width: min(300px, calc(100vw - 24px)); }
+    .bot-avatar { filter: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+
 </style>
 </head>
 <body>
