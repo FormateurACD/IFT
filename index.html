@@ -231,6 +231,28 @@
   .spray-drop { animation: dropFallSmooth 1.4s linear infinite; }
 
 
+
+  /* ANIMATION PÉDAGOGIQUE — POURQUOI MESURER LES TRAITEMENTS ? */
+  .scene-wrapper svg { isolation:isolate; }
+  .ift-cloud { animation:iftCloudTravel 38s ease-in-out infinite alternate; }
+  .ift-cloud-b { animation-duration:52s; animation-delay:-17s; }
+  .ift-sun { transform-box:fill-box; transform-origin:center; animation:iftSunBreath 8s ease-in-out infinite; }
+  .ift-hills { transform-box:fill-box; transform-origin:center bottom; animation:iftLandscapeBreeze 9s ease-in-out infinite alternate; }
+  .ift-wheat { transform-box:fill-box; transform-origin:50% 100%; animation:iftWheatWind 3.2s ease-in-out infinite alternate; }
+  .ift-river-ripple { stroke-dasharray:48 22; animation:iftRiverFlow 7s linear infinite; }
+  .ift-ripple-two { animation-duration:9s; animation-direction:reverse; opacity:.72; }
+  .ift-spray-particles circle { animation:iftDropDrift 1.8s ease-in infinite; }
+  .ift-spray-particles circle:nth-child(2) { animation-delay:-.45s; }
+  .ift-spray-particles circle:nth-child(3) { animation-delay:-.9s; }
+  .ift-spray-particles circle:nth-child(4) { animation-delay:-1.35s; }
+  @keyframes iftCloudTravel { from{transform:translateX(-9px)} to{transform:translateX(24px)} }
+  @keyframes iftSunBreath { 0%,100%{opacity:.9;filter:drop-shadow(0 0 3px #ffd166)} 50%{opacity:1;filter:drop-shadow(0 0 12px #ffd166)} }
+  @keyframes iftLandscapeBreeze { from{transform:translateY(0)} to{transform:translateY(2px)} }
+  @keyframes iftWheatWind { from{transform:skewX(-1.3deg)} to{transform:skewX(1.3deg)} }
+  @keyframes iftRiverFlow { to{stroke-dashoffset:-140} }
+  @keyframes iftDropDrift { 0%{transform:translate(0,0);opacity:0} 15%{opacity:.9} 100%{transform:translate(4px,48px);opacity:0} }
+  @media (prefers-reduced-motion:reduce) { .scene-wrapper svg *, .scene-wrapper svg *::before { animation:none !important; transition:none !important; } }
+
   /* SCÈNE HVE : paysage agricole vivant */
   .hve-farm-scene { width:100%; height:auto; display:block; background:#9BCBE0; }
   .hve-cloud { animation:hveCloudDrift 34s ease-in-out infinite alternate; }
@@ -496,15 +518,16 @@
             </defs>
             <!-- Sky & Sun -->
             <rect width="960" height="240" fill="url(#skyG)"/>
-            <circle cx="860" cy="65" r="36" fill="#FFB703" opacity="0.9"/>
+            <g class="ift-cloud ift-cloud-a" fill="#fff" opacity=".82"><ellipse cx="145" cy="78" rx="45" ry="15"/><circle cx="124" cy="70" r="20"/><circle cx="151" cy="63" r="25"/><circle cx="178" cy="74" r="17"/></g><g class="ift-cloud ift-cloud-b" fill="#fff" opacity=".7"><ellipse cx="520" cy="105" rx="38" ry="12"/><circle cx="502" cy="98" r="16"/><circle cx="526" cy="91" r="21"/><circle cx="549" cy="101" r="14"/></g>
+            <g class="ift-sun"><circle cx="860" cy="65" r="36" fill="#FFB703" opacity="0.9"/><circle cx="860" cy="65" r="48" fill="#FFB703" opacity=".12"/></g>
             <!-- Hills -->
-            <path d="M0,240 Q240,175 480,225 T960,200 L960,260 L0,260 Z" fill="#74C69D"/>
+            <path class="ift-hills" d="M0,240 Q240,175 480,225 T960,200 L960,260 L0,260 Z" fill="#74C69D"/>
 
             <!-- 1. Parcelle de blé -->
             <g class="hotspot" onclick="inspectScene('parcelle')">
               <rect x="0" y="245" width="665" height="165" fill="url(#soilG)"/>
               <rect x="0" y="240" width="665" height="20" fill="#52B788"/>
-              <g fill="#E9C46A" stroke="#C99A4E" stroke-width="1.2">
+              <g class="ift-wheat" fill="#E9C46A" stroke="#C99A4E" stroke-width="1.2">
                 <rect x="55" y="202" width="4" height="42" fill="#74A57F"/><ellipse cx="57" cy="196" rx="5" ry="11"/>
                 <rect x="115" y="198" width="4" height="46" fill="#74A57F"/><ellipse cx="117" cy="192" rx="5" ry="11"/>
                 <rect x="175" y="204" width="4" height="40" fill="#74A57F"/><ellipse cx="177" cy="198" rx="5" ry="11"/>
@@ -523,8 +546,8 @@
               <rect x="665" y="235" width="38" height="175" fill="#40916C"/>
               <text x="684" y="325" fill="#fff" font-size="11" font-weight="bold" transform="rotate(-90 684,325)" text-anchor="middle">Bande enherbée 5m</text>
               <path d="M703,235 L960,235 L960,410 L703,410 Z" fill="url(#waterG)"/>
-              <path d="M735,280 Q805,265 875,280 T950,280" stroke="#90E0EF" stroke-width="4" fill="none"/>
-              <path d="M725,330 Q795,315 865,330 T945,330" stroke="#90E0EF" stroke-width="4" fill="none"/>
+              <path class="ift-river-ripple" d="M735,280 Q805,265 875,280 T950,280" stroke="#90E0EF" stroke-width="4" fill="none"/>
+              <path class="ift-river-ripple ift-ripple-two" d="M725,330 Q795,315 865,330 T945,330" stroke="#90E0EF" stroke-width="4" fill="none"/>
               <rect x="725" y="350" width="215" height="36" rx="18" fill="#023E8A"/>
               <text x="832" y="373" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">💧 4. Cours d'eau & ZNT</text>
             </g>
@@ -539,7 +562,7 @@
               <polygon class="spray-cone" points="285,182 263,238 307,238" fill="#219EBC"/>
               <polygon class="spray-cone" points="350,182 328,238 372,238" fill="#219EBC"/>
               <!-- Falling Molecules -->
-              <g class="spray-drop">
+              <g class="spray-drop ift-spray-particles">
                 <circle cx="150" cy="188" r="4" fill="#0077B6"/>
                 <circle cx="215" cy="192" r="4.5" fill="#FFB703"/>
                 <circle cx="285" cy="188" r="4" fill="#0077B6"/>
