@@ -431,7 +431,7 @@
   <button class="tab-btn" data-tab="tab3" onclick="switchTab('tab3')">3. Simulateur & Calculs <span id="lock-icon-tab3">🔒</span></button>
   <button class="tab-btn" data-tab="tab4" onclick="switchTab('tab4')">4. Atelier Cas Pratiques <span id="lock-icon-tab4">🔒</span></button>
   <button class="tab-btn" data-tab="tab5" onclick="switchTab('tab5')">5. Escape Game : Mission HVE 🕵️ <span id="lock-icon-tab5">🔒</span></button>
-  <button class="tab-btn" data-tab="tab6" onclick="switchTab('tab6')">6. Quiz CGEA (30 Q.) 🎯 <span id="lock-icon-tab6">🔒</span></button>
+  <button class="tab-btn" data-tab="tab6" onclick="switchTab('tab6')">6. Quiz ACS'agri (30 Q.) 🎯 <span id="lock-icon-tab6">🔒</span></button>
   <button class="tab-btn" data-tab="tab7" onclick="switchTab('tab7')">7. Tableau de Bord & Certificat 📊</button>
   <button class="tab-btn" data-tab="tab8" onclick="switchTab('tab8')">8. Espace Enseignant & Sources 🎓 <span id="lock-icon-tab8">🔒</span></button>
 </nav>
@@ -956,11 +956,11 @@
     </div>
   </section>
 
-  <!-- ==================== ONGLET 6 : QUIZ CGEA 30 QUESTIONS ==================== -->
+  <!-- ==================== ONGLET 6 : QUIZ ACS'agri 30 QUESTIONS ==================== -->
   <section id="tab6" class="tab-panel">
     <div id="lock-tab6" class="lock-box">
       <h2>🔒 Partie 6 verrouillée</h2>
-      <p style="margin:10px 0; color:var(--text-muted)">Demande le code du Quiz CGEA à ton enseignant.</p>
+      <p style="margin:10px 0; color:var(--text-muted)">Demande le code du Quiz ACS'agri à ton enseignant.</p>
       <input type="text" id="pwd-tab6" class="lock-input" placeholder="Mot de passe" onkeyup="if(event.key==='Enter') unlockTab('tab6','IFT6')">
       <button class="btn-primary" onclick="unlockTab('tab6','IFT6')">Déverrouiller</button>
     </div>
@@ -1121,7 +1121,7 @@
 <!-- PHYTOBOT MASCOT -->
 <div id="phytobot-widget">
   <div class="bot-bubble" id="phytobot-msg">
-    👋 Salut ! Je suis <strong>PhytoBot</strong>, ton assistant CGEA. Clique sur les éléments du champ pour démarrer !
+    👋 Salut ! Je suis <strong>PhytoBot</strong>, ton assistant BTSA ACS'agri. Clique sur les éléments du champ pour démarrer !
   </div>
   <svg class="bot-avatar" viewBox="0 0 100 100" onclick="botTip()" title="Clique sur PhytoBot pour un conseil !">
     <circle cx="50" cy="54" r="38" fill="#1B4332"/>
@@ -1716,7 +1716,7 @@ function answerQuiz30(btn, isCorrect) {
   const parent = btn.parentElement;
   if (parent.dataset.answered) return;
   parent.dataset.answered = '1';
-  if (isCorrect) { btn.classList.add('correct'); playTone('success'); addScore('q30_' + Date.now(), 8, 'Quiz CGEA'); }
+  if (isCorrect) { btn.classList.add('correct'); playTone('success'); addScore('q30_' + Date.now(), 8, 'Quiz ACS'agri'); }
   else { btn.classList.add('wrong'); playTone('error'); }
 }
 
@@ -1771,7 +1771,7 @@ function updateDashboard() {
 
   const skills = [
     { label: 'Compréhension Ecophyto & Terrain', val: Math.min(100, count * 12) },
-    { label: 'Analyse Documentaire CGEA', val: Math.min(100, Object.values(STATE.completed).filter(v => v.includes('Documentaire') || v.includes('documentaire')).length * 25) },
+    { label: 'Analyse documentaire ACS'agri', val: Math.min(100, Object.values(STATE.completed).filter(v => v.includes('Documentaire') || v.includes('documentaire')).length * 25) },
     { label: 'Calculs IFT & Biocontrôle', val: Math.min(100, Object.values(STATE.completed).filter(v => v.includes('Calcul') || v.includes('Simulateur')).length * 18) },
     { label: 'Audit Agroécologique HVE', val: Math.min(100, STATE.auditSolved.filter(Boolean).length * 17) }
   ];
