@@ -1252,7 +1252,7 @@ function unlockTab(tabId, expectedPwd) {
 }
 
 function unlockAllTabsForProjection() {
-  Object.keys(STATE.unlocked).forEach(k => STATE.unlocked[k] = true);
+  ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6', 'tab8'].forEach(k => STATE.unlocked[k] = true);
   applyLocks();
   playTone('success');
   sayBot("Tous les onglets sont déverrouillés pour la projection !");
