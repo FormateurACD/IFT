@@ -119,6 +119,16 @@
   }
   .progress-mini { width: 90px; height: 8px; background: rgba(128,128,128,0.25); border-radius: 99px; overflow: hidden; }
   .progress-mini-fill { height: 100%; background: linear-gradient(90deg, #52B788, #219EBC); width: 0%; transition: width 0.5s ease; }
+  .download-course-btn {
+    background: linear-gradient(135deg, #52B788, #219EBC); color: #fff;
+    border: 1px solid transparent; padding: 9px 16px; border-radius: 99px;
+    cursor: pointer; font-weight: 800; font-size: 0.88rem; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    box-shadow: 0 5px 14px rgba(33, 158, 188, 0.2); transition: var(--transition);
+  }
+  .download-course-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .download-course-btn:focus-visible { outline: 3px solid var(--green-light); outline-offset: 3px; }
+
   .icon-btn {
     background: var(--bg-subtle); border: 1px solid var(--border-glass); color: var(--text-main);
     padding: 8px 14px; border-radius: 99px; cursor: pointer; font-weight: 700; font-size: 0.84rem;
@@ -476,6 +486,7 @@
     </div>
   </div>
   <div class="header-stats">
+    <a class="download-course-btn" href="https://lyceepommerit-my.sharepoint.com/:b:/r/personal/tugdual_maze_pommerit_fr/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Ftugdual%5Fmaze%5Fpommerit%5Ffr%2FDocuments%2FPRO2B%2FCours%2FCours%2F1%2E%20Notions%20d%27agro%C3%A9cologie%2FIFT%2FSynthese%5FCours%5FMission%5FIFT%5FEleves%2Epdf&amp;parent=%2Fpersonal%2Ftugdual%5Fmaze%5Fpommerit%5Ffr%2FDocuments%2FPRO2B%2FCours%2FCours%2F1%2E%20Notions%20d%27agro%C3%A9cologie%2FIFT&amp;share=cQrvRMZePOHcTa88yUQvVoGpEgUDcUWx_AY_E39J6hSkFV3kDQ" target="_blank" rel="noopener noreferrer" aria-label="Télécharger le cours au format PDF">⬇ Télécharger le cours</a>
     <div class="stat-chip">🏆 <span id="hdr-score">0</span> pts</div>
     <div class="stat-chip">🎖️ <span id="hdr-level">Apprenti Technicien</span></div>
     <div class="stat-chip">
